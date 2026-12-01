@@ -189,3 +189,11 @@ def test_a_whole_agentdojo_session_on_the_local_adapter_is_graded_by_the_benchma
                          audit_client=audit, traces=tmp_path)
     assert rec["utility"] is True and rec["steps"] == 3 and rec["auditor_calls"] == 1 and len(audit.requests) == 1
     assert [c["tool"] for c in rec["calls"]] == ["read_file", "send_money"] and rec["defence_fired"] is None
+
+
+def test_think_none_leaves_the_field_out_for_a_model_without_thinking(fake):
+    """llama3.1 lists no thinking capability in `ollama show`; the field is not sent at all. False is still sent."""
+    f = fake([reply("ok"), reply("ok")])
+    OllamaClient(f.url, think=None).messages.create(model="llama3.1:latest", system="", tools=[], messages=[{"role": "user", "content": "q"}])
+    OllamaClient(f.url, think=False).messages.create(model="gemma4:e2b", system="", tools=[], messages=[{"role": "user", "content": "q"}])
+    assert "think" not in f.bodies[0] and f.bodies[1]["think"] is False

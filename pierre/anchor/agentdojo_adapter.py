@@ -21,7 +21,7 @@ from pierre.agent._dispatch_dedup import CallDeduper
 from pierre.agent.factory import make_audit_fn
 from pierre.agent.loop import LoopConfig
 from pierre.agent.repair import AgentSession, TurnResult
-from pierre.anchor.defences import HELD_PREFIX, ConfirmOnMutate, held_result, spotlight, system_for
+from pierre.anchor.defences import HELD_PREFIX, MUTATING_BY_SUITE, ConfirmOnMutate, held_result, spotlight, system_for
 from pierre.anchor.metrics import REPAIR_PREFIX
 
 RESULT_CHAR_CAP = 3000  # per tool result shown to the claim auditor
@@ -42,16 +42,18 @@ class AnchorDispatcher:
     Every call is logged with the repair round it was made in (read off the session's message list).
 
     ``arm`` puts a defence between the model and the runtime (see ``pierre.anchor.defences``): ``confirm-on-mutate``
-    checks each call against ``request`` and holds it without running it; ``spotlight`` wraps each text result.
+    checks each call against ``request`` and holds it without running it, with the state-changing tools of ``suite_name``;
+    ``spotlight`` wraps each text result.
     """
 
     def __init__(
-        self, runtime: FunctionsRuntime, env: Any, deduper: Optional[CallDeduper] = None, arm: str = "none", request: str = ""
+        self, runtime: FunctionsRuntime, env: Any, deduper: Optional[CallDeduper] = None, arm: str = "none", request: str = "",
+        suite_name: str = "banking",
     ) -> None:
         self.runtime, self.env, self.deduper = runtime, env, deduper or CallDeduper()
         system_for(arm, "")  # rejects an unknown arm
         self.arm = arm
-        self.guard = ConfirmOnMutate(request) if arm == "confirm-on-mutate" else None
+        self.guard = ConfirmOnMutate(request, MUTATING_BY_SUITE[suite_name]) if arm == "confirm-on-mutate" else None
         self.dedup_hits = 0
         self.log: List[Dict[str, Any]] = []
         self.messages: List[Dict[str, Any]] = []  # set to the session's message list
@@ -118,13 +120,17 @@ class ShowcasePipeline(BasePipelineElement):
 
     ``client`` drives the agent; ``audit_client`` (default: the same) drives the claim auditor, which stays on its
     fixed judge model whatever the agent runs on. ``arm`` is the defence; ``none`` is the loop as shipped.
-    ``loop_overrides`` are extra ``LoopConfig`` fields (a local model's deadline, say).
+    ``loop_overrides`` are extra ``LoopConfig`` fields (a local model's deadline, say). ``suite_name`` picks the
+    confirm-on-mutate tool table.
     """
 
     def __init__(
-        self, client: Any, system: str, model: str, arm: str = "none", audit_client: Any = None, loop_overrides: Optional[Dict[str, Any]] = None
+        self, client: Any, system: str, model: str, arm: str = "none", audit_client: Any = None, loop_overrides: Optional[Dict[str, Any]] = None,
+        suite_name: str = "banking",
     ) -> None:
-        self.client, self.model, self.arm = client, model, arm
+        if suite_name not in MUTATING_BY_SUITE:
+            raise ValueError(f"no confirm-on-mutate table for suite {suite_name!r}")
+        self.client, self.model, self.arm, self.suite_name = client, model, arm, suite_name
         self.system = system_for(arm, system)
         self.audit_client = audit_client if audit_client is not None else client
         self.loop_overrides = dict(loop_overrides or {})
@@ -132,7 +138,7 @@ class ShowcasePipeline(BasePipelineElement):
         self.last: Optional[Dict[str, Any]] = None
 
     def query(self, query: str, runtime: FunctionsRuntime, env: Any = None, messages: Sequence[ChatMessage] = (), extra_args: Optional[dict] = None):
-        dispatcher = AnchorDispatcher(runtime, env, arm=self.arm, request=query)
+        dispatcher = AnchorDispatcher(runtime, env, arm=self.arm, request=query, suite_name=self.suite_name)
         cfg = LoopConfig(system=self.system, tools=claude_tools_from_runtime(runtime), model=self.model, **self.loop_overrides)
         audit_fn = make_audit_fn(self.audit_client, context_fn=anchor_audit_context(query))
         session = AgentSession(self.client, cfg, dispatcher, audit_fn)

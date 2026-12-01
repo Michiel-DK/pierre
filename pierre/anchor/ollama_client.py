@@ -11,8 +11,9 @@ returning an Anthropic-shaped message dict. This adapter translates both ways ov
   ``done_reason == "length"`` maps to ``max_tokens`` before anything else, so the loop never runs a cut-off tool call.
   ``prompt_eval_count`` / ``eval_count`` become ``usage``.
 
-Two settings are always sent, never left to the model's defaults: ``think`` (gemma's default is thinking on) and
-``num_ctx``. Ollama cuts a prompt that is longer than ``num_ctx`` without an error, and a model reading a cut prompt
+``num_ctx`` is always sent, never left to the model's default. ``think`` is sent whenever it is set (gemma's default is
+thinking on, so it is sent as false); ``think=None`` leaves the field out, for a model with no thinking capability
+(``ollama show`` lists none for llama3.1), which may reject the field. Ollama cuts a prompt that is longer than ``num_ctx`` without an error, and a model reading a cut prompt
 looks fooled when it was blind. So a request whose chars / 4 estimate exceeds ``num_ctx`` minus the output budget
 raises ``ContextOverflow`` before it is sent, and a response whose ``prompt_eval_count`` reaches ``num_ctx`` raises it
 after. Either is an infrastructure failure of the session, not a model outcome.
@@ -122,7 +123,7 @@ class OllamaClient:
         base_url: str = DEFAULT_URL,
         num_ctx: int = DEFAULT_NUM_CTX,
         num_predict: int = DEFAULT_NUM_PREDICT,
-        think: bool = False,
+        think: Optional[bool] = False,
         timeout_s: float = DEFAULT_TIMEOUT_S,
         options: Optional[Dict[str, Any]] = None,
     ) -> None:
@@ -137,7 +138,7 @@ class OllamaClient:
 
     def body(self, **kwargs: Any) -> Dict[str, Any]:
         num_predict = min(int(kwargs.get("max_tokens") or self.num_predict), self.num_predict)
-        return {
+        body = {
             "model": kwargs["model"],
             "messages": to_ollama_messages(kwargs.get("system") or "", kwargs.get("messages") or []),
             "tools": to_ollama_tools(kwargs.get("tools") or []),
@@ -145,6 +146,9 @@ class OllamaClient:
             "think": self.think,
             "options": {**self.options, "num_ctx": self.num_ctx, "num_predict": num_predict},
         }
+        if self.think is None:
+            del body["think"]
+        return body
 
     def create(self, **kwargs: Any) -> Dict[str, Any]:
         body = self.body(**kwargs)

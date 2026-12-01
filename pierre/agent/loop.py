@@ -16,6 +16,19 @@ DEFAULT_MODEL = "claude-opus-5-5"
 DEFAULT_EFFORT = "medium"
 DEFAULT_MAX_TOKENS = 16000
 
+# What the user sees when the model refuses (``stop_reason: refusal``): fixed text, no reason given, because the model
+# gave none. The session picks one (``refusal_message``); the history keeps the model's own empty content.
+REFUSAL_NOTHING_DONE = "The model declined this request. No answer was written and nothing was done."
+REFUSAL_AFTER_TOOLS = (
+    "The model declined this request after it had started on it. No answer was written; "
+    "the tool calls made before that point stand."
+)
+
+
+def refusal_message(made_tool_calls: bool) -> str:
+    """A tool round may already have written (shortlist, saved list), so "nothing was done" is said only without one."""
+    return REFUSAL_AFTER_TOOLS if made_tool_calls else REFUSAL_NOTHING_DONE
+
 
 class Dispatcher(Protocol):
     dedup_hits: int

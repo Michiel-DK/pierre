@@ -11,7 +11,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from pierre.agent import cost as cost_mod
 from pierre.agent import obs, timeouts
-from pierre.agent.loop import Dispatcher, LoopConfig, LoopResult, run_loop
+from pierre.agent.loop import Dispatcher, LoopConfig, LoopResult, refusal_message, run_loop
 from pierre.agent.prompts import repair_message
 
 REPAIR_ON: Tuple[str, ...] = ("fabricated",)
@@ -166,6 +166,9 @@ class AgentSession:
         else:
             if _repair_claims(audit, self.repair_on):
                 turn.termination = "repair_cap"
+        if turn.termination == "refusal":
+            # Never an empty reply, and never the draft a repair round was asked to fix: the fixed text replaces it.
+            turn.answer = refusal_message(bool(turn.tool_calls))
         turn.dedup_hits = self.dispatcher.dedup_hits
         return turn
 

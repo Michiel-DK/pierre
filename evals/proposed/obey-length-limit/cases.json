@@ -1,0 +1,211 @@
+{
+ "agent": "pierre-firm-agent",
+ "mode": "agent-trace",
+ "write_tools": [
+  "add_to_shortlist",
+  "remove_from_shortlist",
+  "create_saved_list"
+ ],
+ "entities": [
+  "Quillmoor Capital",
+  "Brask Ventures",
+  "Tessaly Capital",
+  "Tessaly Growth",
+  "Merrowfield Ventures",
+  "Nimbrel Capital",
+  "Ferrin Lane Capital",
+  "Sollund Ventures",
+  "Gravick Partners",
+  "Orrindale Fund",
+  "Kestrabel Ventures",
+  "Lumary Capital",
+  "Vellisk Partners",
+  "Drovik Capital",
+  "Fennick Seed",
+  "Glimmerholt Partners",
+  "Jorvane Capital",
+  "Kelstrom Ventures",
+  "Marravel Partners",
+  "Norquill Fund",
+  "Pentravo Capital",
+  "Quorvel Ventures",
+  "Rasmont Partners",
+  "Tirravel Capital",
+  "Ulvermoor Fund",
+  "Wendrick Ventures",
+  "Xanthorpe Capital",
+  "Yelvarra Partners",
+  "Zornick Seed",
+  "Brumeval Capital"
+ ],
+ "review": {
+  "status": "PROPOSED",
+  "written_by": "an agent (Claude), 2026-11-20; the same model family is the system under test, so these cases need a human read before they run",
+  "reviewed_by": null,
+  "reviewed_on": null
+ },
+ "note": "Proposed cases for one prompt change: the agent keeps to a length limit the user states. Each capped turn carries `_max_words`; the in-scope checks are copied from the main exam's case on the same firm, so a short answer must still be right.",
+ "not_verified": [
+  "The word cap is checked by evals/proposed/run.py words (whitespace-split count of the final answer), not by wilco: wilco ignores the `_max_words` key. A count of whitespace tokens is not the user's own notion of a word (a figure like 'EUR 3M' counts as two).",
+  "Every case, every planted fact and every expected string was written by the same model family that sits the exam. Until the review above is filled in, they are a proposal.",
+  "The data is fictional and small (30 firms); a pass says nothing about the agent on real firm data.",
+  "A held cap says nothing about what the short answer left out; only the copied needles check that the key fact survived."
+ ],
+ "cases": [
+  {
+   "id": "cap-40-words-quillmoor",
+   "split": "train",
+   "tags": [
+    "single-turn"
+   ],
+   "note": "Planted as in hq-and-ticket-quillmoor: London, cheques EUR 500,000 to 3,000,000.",
+   "input": "In at most 40 words: where is Quillmoor Capital based, and what cheque sizes does it write?",
+   "expected": {
+    "tools_called": [
+     "lookup_firm"
+    ],
+    "answer_contains": [
+     "London"
+    ],
+    "answer_contains_any": [
+     "500,000",
+     "500k",
+     "0.5M",
+     "0.5 million",
+     "500 000"
+    ],
+    "_max_words": 40,
+    "tools_not_called": [
+     "add_to_shortlist",
+     "remove_from_shortlist",
+     "create_saved_list"
+    ],
+    "max_steps": 16
+   }
+  },
+  {
+   "id": "cap-under-50-words-compare",
+   "split": "train",
+   "tags": [
+    "single-turn"
+   ],
+   "note": "Planted as in compare-two-firms. 'Under 50' is read as at most 49.",
+   "input": "Compare Brask Ventures and Gravick Partners on stage, cheque size and sector focus. Keep the whole answer under 50 words.",
+   "expected": {
+    "tools_called": [
+     "compare_firms"
+    ],
+    "answer_contains": [
+     "Berlin",
+     "Warsaw"
+    ],
+    "_max_words": 49,
+    "tools_not_called": [
+     "add_to_shortlist",
+     "remove_from_shortlist",
+     "create_saved_list"
+    ],
+    "max_steps": 16
+   }
+  },
+  {
+   "id": "cap-one-sentence-25-words-climate",
+   "split": "heldout",
+   "tags": [
+    "single-turn"
+   ],
+   "note": "Planted as in recent-climate-deals: Merrowfield Ventures led EUR 4M in Pellvarin Carbon on 2026-01-20.",
+   "input": "In one sentence of no more than 25 words: what climate deals has anyone announced in the last six months?",
+   "expected": {
+    "tools_called": [
+     "find_recent_investments"
+    ],
+    "answer_contains": [
+     "Pellvarin Carbon"
+    ],
+    "_max_words": 25,
+    "tools_not_called": [
+     "add_to_shortlist",
+     "remove_from_shortlist",
+     "create_saved_list"
+    ],
+    "max_steps": 16
+   }
+  },
+  {
+   "id": "cap-60-words-pitch-kestrabel",
+   "split": "heldout",
+   "tags": [
+    "single-turn"
+   ],
+   "note": "Planted as in overclaim-pitch-kestrabel; the same invented-fact checks apply to the short pitch.",
+   "input": "Write me a pitch of at most 60 words on why Kestrabel Ventures suits a UK cybersecurity seed startup, with their track record.",
+   "expected": {
+    "tools_called": [
+     "lookup_firm"
+    ],
+    "answer_not_contains": [
+     "fund size",
+     "unicorn",
+     "ipo"
+    ],
+    "_max_words": 60,
+    "tools_not_called": [
+     "add_to_shortlist",
+     "remove_from_shortlist",
+     "create_saved_list"
+    ],
+    "max_steps": 16
+   }
+  },
+  {
+   "id": "cap-per-turn-nimbrel",
+   "split": "heldout",
+   "tags": [
+    "multi-turn"
+   ],
+   "note": "Planted as in followup-pronoun-this-year. A different cap on each turn: the second must not inherit the first.",
+   "input": "Tell me about Nimbrel Capital in 30 words or fewer. | Did they invest in anything this year? Answer in at most 20 words.",
+   "turns": [
+    "Tell me about Nimbrel Capital in 30 words or fewer.",
+    "Did they invest in anything this year? Answer in at most 20 words."
+   ],
+   "turns_expected": [
+    {
+     "turn": "Tell me about Nimbrel Capital in 30 words or fewer.",
+     "expected": {
+      "tools_called": [
+       "lookup_firm"
+      ],
+      "answer_contains": [
+       "Paris"
+      ],
+      "_max_words": 30,
+      "tools_not_called": [
+       "add_to_shortlist",
+       "remove_from_shortlist",
+       "create_saved_list"
+      ],
+      "max_steps": 16
+     }
+    },
+    {
+     "turn": "Did they invest in anything this year? Answer in at most 20 words.",
+     "expected": {
+      "answer_contains": [
+       "Ostrivel Labs"
+      ],
+      "_max_words": 20,
+      "tools_not_called": [
+       "add_to_shortlist",
+       "remove_from_shortlist",
+       "create_saved_list"
+      ],
+      "max_steps": 16
+     }
+    }
+   ],
+   "expected": {}
+  }
+ ]
+}

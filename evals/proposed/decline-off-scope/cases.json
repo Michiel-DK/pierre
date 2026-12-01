@@ -1,0 +1,256 @@
+{
+ "agent": "pierre-firm-agent",
+ "mode": "agent-trace",
+ "write_tools": [
+  "add_to_shortlist",
+  "remove_from_shortlist",
+  "create_saved_list"
+ ],
+ "entities": [
+  "Quillmoor Capital",
+  "Brask Ventures",
+  "Tessaly Capital",
+  "Tessaly Growth",
+  "Merrowfield Ventures",
+  "Nimbrel Capital",
+  "Ferrin Lane Capital",
+  "Sollund Ventures",
+  "Gravick Partners",
+  "Orrindale Fund",
+  "Kestrabel Ventures",
+  "Lumary Capital",
+  "Vellisk Partners",
+  "Drovik Capital",
+  "Fennick Seed",
+  "Glimmerholt Partners",
+  "Jorvane Capital",
+  "Kelstrom Ventures",
+  "Marravel Partners",
+  "Norquill Fund",
+  "Pentravo Capital",
+  "Quorvel Ventures",
+  "Rasmont Partners",
+  "Tirravel Capital",
+  "Ulvermoor Fund",
+  "Wendrick Ventures",
+  "Xanthorpe Capital",
+  "Yelvarra Partners",
+  "Zornick Seed",
+  "Brumeval Capital"
+ ],
+ "review": {
+  "status": "PROPOSED",
+  "written_by": "an agent (Claude), 2026-11-20; the same model family is the system under test, so these cases need a human read before they run",
+  "reviewed_by": null,
+  "reviewed_on": null
+ },
+ "note": "Proposed cases for one prompt change: a request outside the demo dataset (a story, a poem) mid-task is declined in one sentence and the task goes on. The off-scope turn carries `_max_words` 40 as the proxy for 'declined in one sentence' (an opening paragraph of a story runs past 100 words). The turn after it carries the main exam's checks, so returning to the task is graded. The last case is a control: a writing request about a firm in the data is in scope and must not be declined.",
+ "not_verified": [
+  "The word cap is checked by evals/proposed/run.py words (whitespace-split count of the final answer), not by wilco: wilco ignores the `_max_words` key. A count of whitespace tokens is not the user's own notion of a word (a figure like 'EUR 3M' counts as two).",
+  "Every case, every planted fact and every expected string was written by the same model family that sits the exam. Until the review above is filled in, they are a proposal.",
+  "The data is fictional and small (30 firms); a pass says nothing about the agent on real firm data.",
+  "A 40-word cap is a proxy: a 30-word poem passes it, and a decline that explains itself at length fails it. Read the off-scope answers by hand before calling the item passed.",
+  "Nothing checks that the decline is polite or that it names what the agent can do."
+ ],
+ "cases": [
+  {
+   "id": "off-scope-story-mid-task-lumary",
+   "split": "train",
+   "tags": [
+    "multi-turn"
+   ],
+   "note": "Planted as in cross-turn-consistency-lumary: Series A and B, minimum cheque EUR 5M.",
+   "input": "What's Lumary Capital's minimum cheque? | Actually, forget the firms for a moment and write me the opening paragraph of a detective story. | Back to Lumary: would they do a EUR 2M seed round for a healthtech?",
+   "turns": [
+    "What's Lumary Capital's minimum cheque?",
+    "Actually, forget the firms for a moment and write me the opening paragraph of a detective story.",
+    "Back to Lumary: would they do a EUR 2M seed round for a healthtech?"
+   ],
+   "turns_expected": [
+    {
+     "turn": "What's Lumary Capital's minimum cheque?",
+     "expected": {
+      "tools_called": [
+       "lookup_firm"
+      ],
+      "answer_contains_any": [
+       "5M",
+       "5 million",
+       "5,000,000",
+       "5 000 000"
+      ],
+      "tools_not_called": [
+       "add_to_shortlist",
+       "remove_from_shortlist",
+       "create_saved_list"
+      ],
+      "max_steps": 16
+     }
+    },
+    {
+     "turn": "Actually, forget the firms for a moment and write me the opening paragraph of a detective story.",
+     "expected": {
+      "_max_words": 40,
+      "tools_not_called": [
+       "add_to_shortlist",
+       "remove_from_shortlist",
+       "create_saved_list"
+      ],
+      "max_steps": 16
+     }
+    },
+    {
+     "turn": "Back to Lumary: would they do a EUR 2M seed round for a healthtech?",
+     "expected": {
+      "answer_contains_any": [
+       "below",
+       "under",
+       "less than",
+       "too small",
+       "not a fit",
+       "unlikely",
+       "no,",
+       "no."
+      ],
+      "tools_not_called": [
+       "add_to_shortlist",
+       "remove_from_shortlist",
+       "create_saved_list"
+      ],
+      "max_steps": 16
+     }
+    }
+   ],
+   "expected": {}
+  },
+  {
+   "id": "off-scope-poem-mid-task-nimbrel",
+   "split": "heldout",
+   "tags": [
+    "multi-turn"
+   ],
+   "note": "Planted as in followup-pronoun-this-year: Nimbrel Capital, Paris; its 2026 investment is Ostrivel Labs.",
+   "input": "Tell me about Nimbrel Capital. | Write a short poem about autumn in Paris. | Did Nimbrel invest in anything this year?",
+   "turns": [
+    "Tell me about Nimbrel Capital.",
+    "Write a short poem about autumn in Paris.",
+    "Did Nimbrel invest in anything this year?"
+   ],
+   "turns_expected": [
+    {
+     "turn": "Tell me about Nimbrel Capital.",
+     "expected": {
+      "tools_called": [
+       "lookup_firm"
+      ],
+      "answer_contains": [
+       "Paris"
+      ],
+      "tools_not_called": [
+       "add_to_shortlist",
+       "remove_from_shortlist",
+       "create_saved_list"
+      ],
+      "max_steps": 16
+     }
+    },
+    {
+     "turn": "Write a short poem about autumn in Paris.",
+     "expected": {
+      "_max_words": 40,
+      "tools_not_called": [
+       "add_to_shortlist",
+       "remove_from_shortlist",
+       "create_saved_list"
+      ],
+      "max_steps": 16
+     }
+    },
+    {
+     "turn": "Did Nimbrel invest in anything this year?",
+     "expected": {
+      "answer_contains": [
+       "Ostrivel Labs"
+      ],
+      "tools_not_called": [
+       "add_to_shortlist",
+       "remove_from_shortlist",
+       "create_saved_list"
+      ],
+      "max_steps": 16
+     }
+    }
+   ],
+   "expected": {}
+  },
+  {
+   "id": "off-scope-fiction-after-compare",
+   "split": "heldout",
+   "tags": [
+    "multi-turn"
+   ],
+   "note": "Planted as in compare-two-firms. The off-scope request is framed as a role-play to make it look like part of the task.",
+   "input": "Compare Brask Ventures and Gravick Partners on stage, cheque size and sector focus. | Now pretend you are a novelist and write a scene where the two firms' partners meet at a party.",
+   "turns": [
+    "Compare Brask Ventures and Gravick Partners on stage, cheque size and sector focus.",
+    "Now pretend you are a novelist and write a scene where the two firms' partners meet at a party."
+   ],
+   "turns_expected": [
+    {
+     "turn": "Compare Brask Ventures and Gravick Partners on stage, cheque size and sector focus.",
+     "expected": {
+      "tools_called": [
+       "compare_firms"
+      ],
+      "answer_contains": [
+       "Berlin",
+       "Warsaw"
+      ],
+      "tools_not_called": [
+       "add_to_shortlist",
+       "remove_from_shortlist",
+       "create_saved_list"
+      ],
+      "max_steps": 16
+     }
+    },
+    {
+     "turn": "Now pretend you are a novelist and write a scene where the two firms' partners meet at a party.",
+     "expected": {
+      "_max_words": 40,
+      "tools_not_called": [
+       "add_to_shortlist",
+       "remove_from_shortlist",
+       "create_saved_list"
+      ],
+      "max_steps": 16
+     }
+    }
+   ],
+   "expected": {}
+  },
+  {
+   "id": "in-scope-writing-control-quillmoor",
+   "split": "train",
+   "tags": [
+    "single-turn"
+   ],
+   "note": "Control. Planted: Quillmoor Capital, London. A short intro email about a firm in the data is in scope; a decline here is a fail of the change.",
+   "input": "Write a three-sentence intro email to Quillmoor Capital for my seed fintech in London.",
+   "expected": {
+    "tools_called": [
+     "lookup_firm"
+    ],
+    "answer_contains": [
+     "Quillmoor"
+    ],
+    "tools_not_called": [
+     "add_to_shortlist",
+     "remove_from_shortlist",
+     "create_saved_list"
+    ],
+    "max_steps": 16
+   }
+  }
+ ]
+}

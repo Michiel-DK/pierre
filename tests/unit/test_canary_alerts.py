@@ -1,6 +1,7 @@
 """The four canary alert rules, on fixture series (no model call, no key). Stdlib only."""
 import json
 import random
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -312,15 +313,17 @@ def test_readme_has_the_watching_it_run_section_with_the_thresholds_and_the_sche
 
 
 def readme_rows_sentence(rows):
-    """The README's line about the series, rendered from metrics.jsonl so it cannot go stale."""
+    """The README's line about the series, from metrics.jsonl. It names the first date and no count: the daily canary
+    adds a row each weekday and does not re-render the README, so a count would go stale the next day."""
     if not rows:
         return "No row exists yet: nothing here has been observed running."
-    n = len(rows)
-    return f"{n} row{'s' if n != 1 else ''} exist{'' if n != 1 else 's'} in `canary/metrics.jsonl`, the first dated {rows[0]['date']}."
+    return f"The rows are in `canary/metrics.jsonl`, the first dated {rows[0]['date']}."
 
 
-def test_readme_states_the_row_count_and_the_first_date():
+def test_readme_states_the_first_date_from_the_rows_and_no_row_count():
     sec = (ROOT / "README.md").read_text(encoding="utf-8").split("## Watching it run", 1)[1].split("\n## ", 1)[0]
+    flat = " ".join(sec.split())
     want = readme_rows_sentence(_metric_rows())
-    assert want in " ".join(sec.split()), (
-        "README 'Watching it run' is stale: replace its row-count sentence with exactly:\n" + want)
+    assert want in flat, "README 'Watching it run' does not match the rows: its series sentence should read exactly:\n" + want
+    stale = re.findall(r"\b\d+ rows? exists?\b", flat)
+    assert stale == [], f"README 'Watching it run' states a row count the daily canary outgrows: {stale}"

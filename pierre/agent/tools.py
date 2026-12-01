@@ -5,7 +5,7 @@ import logging
 import re
 import threading
 import time
-from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Tuple
 
 from pierre.agent import _formatters as F
 from pierre.agent import obs, timeouts
@@ -228,7 +228,12 @@ def create_saved_list(
 
 
 class ToolDispatcher:
-    """Runs tool calls by name. With a deduper, a repeat of (tool, arguments) in one turn is served from its cache."""
+    """Runs tool calls by name. With a deduper, a repeat of (tool, arguments) in one turn is served from its cache.
+
+    A write tool that runs clears the cache first, so nothing read before it is served again after it; its own result is
+    then cached, so only the same write repeated straight after it is answered from the cache. Which tools write comes
+    from the registry (``ToolSpec.writes``) unless ``write_tools`` is given.
+    """
 
     def __init__(
         self,
@@ -236,8 +241,14 @@ class ToolDispatcher:
         deduper: Optional[CallDeduper] = None,
         max_workers: int = 6,
         tool_timeout_s: Optional[float] = timeouts.TOOL_TIMEOUT_S,
+        write_tools: Optional[Iterable[str]] = None,
     ) -> None:
+        if write_tools is None:
+            from pierre.agent.registry import WRITE_TOOLS  # registry imports this module, so not at the top
+
+            write_tools = WRITE_TOOLS
         self.tool_functions = dict(tool_functions)
+        self.write_tools = frozenset(write_tools)
         self.deduper = deduper
         self.max_workers = max_workers
         self.tool_timeout_s = tool_timeout_s
@@ -276,6 +287,8 @@ class ToolDispatcher:
                     self.dedup_hits += 1
                 sp.set("pierre.tool.dedup_hit", True)
                 return None, cached
+            if tool_name in self.write_tools:
+                self.deduper.reset()  # what was read before this write may no longer be true after it
 
         error_type = None
         try:
@@ -290,34 +303,74 @@ class ToolDispatcher:
         return error_type, result
 
     def _run_concurrently(self, jobs: List[Tuple[int, str, Dict[str, Any]]]) -> Dict[int, Any]:
-        """One daemon thread per call, started in call order; each tool runs inline in its thread.
+        """Reads get one daemon thread each, started in call order. A write is a barrier in call order: it starts once
+        every call before it has finished, runs alone, and the reads after it start once it has finished.
+
+        Without the barrier, threads started in call order do not reach the store's lock in call order, so two writes
+        could land in either order, and a read that finished after a write could put an answer from before the write
+        back in the turn cache. A batch with no write runs as fully parallel as before.
 
         The deadline is enforced here, by the joiner: ``tool_timeout_s`` counts from the start of the batch, and a call
-        still running at its deadline raises ``ToolTimeout`` (the thread is abandoned, not killed; a tool that writes
-        may still write). A tool does not get an extra thread of its own: that would reorder parallel writes.
+        not finished by its deadline raises ``ToolTimeout`` (the thread is abandoned, not killed; a tool that writes may
+        still write). A call waiting behind one that has not finished by the deadline never starts.
         """
         ctx = obs.capture()  # worker threads do not inherit the span context; tool spans stay children of the turn
         slots = threading.Semaphore(self.max_workers)
         started = time.monotonic()
-        running: List[Tuple[int, str, threading.Thread, Dict[str, Any]]] = []
+        boxes: List[Tuple[int, str, Dict[str, Any], threading.Event]] = []
+
+        def run_one(name: str, args: Dict[str, Any], box: Dict[str, Any], done: threading.Event) -> None:
+            with slots:
+                try:
+                    box["value"] = obs.run_in(ctx, self.execute, name, args)
+                except BaseException as exc:  # noqa: BLE001 - re-raised in the caller's thread below
+                    box["error"] = exc
+                finally:
+                    done.set()
+
+        def start_read(job: Tuple[str, Dict[str, Any], Dict[str, Any], threading.Event]) -> threading.Thread:
+            thread = threading.Thread(target=run_one, args=job, daemon=True, name="pierre-tool")
+            thread.start()
+            return thread
+
+        leading: List[threading.Thread] = []
+        rest: List[Tuple[str, Dict[str, Any], Dict[str, Any], threading.Event]] = []
         for idx, name, args in jobs:
             box: Dict[str, Any] = {}
+            done = threading.Event()
+            boxes.append((idx, name, box, done))
+            if rest or name in self.write_tools:
+                rest.append((name, args, box, done))
+            else:
+                leading.append(start_read((name, args, box, done)))  # the reads before the first write: as before
 
-            def work(name: str = name, args: Dict[str, Any] = args, box: Dict[str, Any] = box) -> None:
-                with slots:
-                    try:
-                        box["value"] = obs.run_in(ctx, self.execute, name, args)
-                    except BaseException as exc:  # noqa: BLE001 - re-raised in the caller's thread below
-                        box["error"] = exc
+        if rest:
+            deadline = None if self.tool_timeout_s is None else started + self.tool_timeout_s
 
-            thread = threading.Thread(target=work, daemon=True, name="pierre-tool")
-            thread.start()
-            running.append((idx, name, thread, box))
+            def remaining() -> Optional[float]:
+                return None if deadline is None else deadline - time.monotonic()
+
+            def run_rest() -> None:
+                group = leading
+                for job in rest:
+                    if deadline is not None and remaining() <= 0:
+                        return  # the batch has timed out: nothing after this point starts
+                    if job[0] in self.write_tools:
+                        for thread in group:
+                            thread.join(None if deadline is None else max(0.0, remaining()))
+                            if thread.is_alive():
+                                return
+                        group = []
+                        run_one(*job)
+                    else:
+                        group.append(start_read(job))
+
+            threading.Thread(target=run_rest, daemon=True, name="pierre-tool-writes").start()
+
         out: Dict[int, Any] = {}
-        for idx, name, thread, box in running:
+        for idx, name, box, done in boxes:
             left = None if self.tool_timeout_s is None else max(0.0, started + self.tool_timeout_s - time.monotonic())
-            thread.join(left)
-            if thread.is_alive():
+            if not done.wait(left):
                 logger.error("Tool %s timed out after %ss", name, self.tool_timeout_s)
                 attrs = {"gen_ai.operation.name": "execute_tool", "gen_ai.tool.name": name, "gen_ai.tool.type": "function"}
                 with obs.span(f"execute_tool {name}", attrs) as sp:  # the abandoned thread's own span ends when (if) the tool returns
@@ -332,7 +385,8 @@ class ToolDispatcher:
         """Run one turn's calls concurrently; results come back in call order.
 
         Repeats are resolved in call order before anything is submitted, so the dedup count does not depend on
-        thread timing: an identical (tool, arguments) pair is run once and its result reused.
+        thread timing: an identical (tool, arguments) pair is run once and its result reused, unless a write comes
+        between the two (the same rule as the turn cache).
         """
         if not calls:
             return []
@@ -346,6 +400,8 @@ class ToolDispatcher:
                 if key in first_index:
                     repeat_of[idx] = first_index[key]
                     continue
+                if name in self.write_tools:
+                    first_index.clear()
                 first_index[key] = idx
             to_run.append(idx)
         if to_run:

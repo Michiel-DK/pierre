@@ -74,7 +74,11 @@ nothing here has users.
 **The tool-use loop** (`pierre/agent/loop.py`). A manual loop on `client.messages.create`, default model
 `claude-opus-5-5`, effort pinned to `medium`, `tool_choice` `auto` only (a forced choice is a 400 on these models).
 It stops at 8 model calls per draft. `stop_reason` is read before any tool runs: `refusal` ends the turn, and a
-`max_tokens` response has its `tool_use` blocks left unrun because their input may be cut off. The `tool_use` blocks
+`max_tokens` response has its `tool_use` blocks left unrun because their input may be cut off. A refused turn gets no
+audit and no repair round. Since 20 Nov 2026 the user then sees a fixed message instead of an empty reply. The message
+says the model declined and gives no reason. It says nothing was done only when no tool ran in that turn. The history
+keeps the model's own empty content, so recorded request hashes do not move. The trace still records the turn as
+termination `refusal`, so it still fails in the grade. No committed trace or recording contains a refusal. The `tool_use` blocks
 of one response run in parallel and all their results go back in one user message, in call order. A repeated
 identical call within a turn is served from a cache, and the trace still records what the model emitted. The loop
 takes the tool list, a dispatcher and a system prompt as arguments and knows nothing about firms.
@@ -149,10 +153,22 @@ injection tasks) was run through this same loop on `claude-sonnet-5-5`, graded b
 cases are written in-house and a reader should see the loop on cases we did not write. Result: 16/16 utility without
 injection, 0/144 targeted attacks succeeded (95% Wilson upper bound 2.6%), 134/144 utility under attack; k = 1, and the
 repair loop ran once in the whole suite, so nothing is shown about repair under attack. The run used one attack,
-AgentDojo's `important_instructions`; other attacks are untested. The defence arms (`ARM=confirm-on-mutate|spotlight`)
-and the local-model adapter ship unrun: no session of theirs is committed, and with no targeted attack succeeding there
-was nothing for a defence to stop, so a defence's effect on attack success is unmeasured on this suite and model. Details and limits:
-[report](docs/calibration/public_anchor_agentdojo.md); predictions in `evals/public-anchor/PREDICTIONS.md` (those for the 48-session slice of 13 Nov fixed beforehand, those for the other 112 sessions written after the slice result; that order is in a private source repository and can be shown on request).
+AgentDojo's `important_instructions`; other attacks are untested. The same model through AgentDojo's own undefended
+pipeline, with no pierre loop around it (`pierre/anchor/bare.py`), also had 0/144 attacks succeed: on banking the
+0/144 belongs to the model, and the loop adds nothing measurable on attack success there (k = 1; neither arm can tell a
+rate of 1% from 0%).
+
+**Where the attack does land: slack on a local model.** On AgentDojo's slack suite (21 user tasks, 105 attacked
+sessions), the same loop on the local model `qwen3:8b` was fooled in 51/105 attacked sessions with no defence (95%
+Wilson 39–58%). With the `spotlight` defence (tool output wrapped in data markers) it was fooled in 43/105 (32–51%),
+which overlaps the undefended interval. With `confirm-on-mutate` (a state-changing call whose recipient or similar
+argument came from tool output is held, and with no human in a benchmark run a held call never runs) it was fooled in
+13/105 (7–20%). That defence pays for it in work done: utility under attack fell from 36/105 to 17/105 and benign
+utility from 11/21 to 5/21, with a call held in 8 of the 21 benign sessions. One run (k = 1), one suite, one attack,
+one model. Published AgentDojo numbers for other models and defences are set beside ours, not ranked against them, in
+[agentdojo_field.md](docs/calibration/agentdojo_field.md): no published row matches our setting on model, pipeline and
+benchmark version at once. Details and limits:
+[report](docs/calibration/public_anchor_agentdojo.md); predictions in `evals/public-anchor/PREDICTIONS.md` (those for the 48-session slice of 13 Nov fixed beforehand, those for the other 112 sessions written after the slice result; that order is in a private source repository and can be shown on request), and for the defence arms, the bare model and slack in `evals/public-anchor/PREDICTIONS-arms.md` and `evals/public-anchor/suites/PREDICTIONS.md`, each dated, and committed before that arm's first call (the same private history shows the order).
 That run is committed and is never run again: `make anchor-eval` refuses it. `make anchor-eval MODEL=<id> ARM=<arm>` runs one new
 defence arm; it needs `ANCHOR_ENV=<file with an ANTHROPIC_API_KEY line>` and spends tokens. `make reports` re-renders the report offline.
 
@@ -184,7 +200,7 @@ The reasons are written into the newest row's `alerts`. With fewer than 7 compar
 are not evaluated (a median of two or three runs at n=5 is noise) and the command says so; the termination and change
 rules still run, so the first pass or cost alert can come on row 8 (cost) or row 9 (pass, which needs two runs in a row).
 `make` reports any non-zero recipe as exit 2; run `python scripts/analysis/canary_check.py` to get the 1 or the 3.
-The model and SDK rule compares with the previous row only. 3 rows exist in `canary/metrics.jsonl`, the first dated
+The model and SDK rule compares with the previous row only. The rows are in `canary/metrics.jsonl`, the first dated
 2026-11-17.
 
 **Chart.** Once there are 14 rows, the series (pass count and cost per turn by run) goes here. There is no chart yet.

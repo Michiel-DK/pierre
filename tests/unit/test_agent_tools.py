@@ -5,7 +5,7 @@ import time
 import pytest
 
 from pierre.agent import _formatters as F
-from pierre.agent import tools
+from pierre.agent import timeouts, tools
 from pierre.agent._dispatch_dedup import CallDeduper, canonicalise_args
 from pierre.agent.backend import InMemoryFirmStore
 from pierre.agent.registry import ToolContext, bind_tools
@@ -162,6 +162,133 @@ def test_dispatcher_serves_a_repeated_write_from_cache_and_counts_the_hit(run, s
     assert run.dispatcher.dedup_hits == 1
     run.dispatcher.reset_turn()
     assert run("remove_from_shortlist", firm_slug="quillmoor-capital")["success"] is False
+
+
+def _listed(result):
+    return [row["firm_slug"] for row in result["shortlist"]]
+
+
+def test_a_list_after_a_write_in_the_same_turn_shows_the_write(run):
+    assert _listed(run("list_shortlist")) == []
+    run("add_to_shortlist", firm_slug="quillmoor-capital")
+    assert _listed(run("list_shortlist")) == ["quillmoor-capital"]
+    assert run.dispatcher.dedup_hits == 0
+
+
+def test_add_remove_add_in_the_same_turn_is_true_to_the_store(run, store):
+    run("add_to_shortlist", firm_slug="quillmoor-capital")
+    run("remove_from_shortlist", firm_slug="quillmoor-capital")
+    again = run("add_to_shortlist", firm_slug="quillmoor-capital")
+    assert again["shortlist_id"] == 2  # a new row, not the first add's answer
+    assert store.final_state() == {"shortlist": ["quillmoor-capital"]}
+    assert run.dispatcher.dedup_hits == 0
+
+
+def test_a_list_after_a_write_shows_it_across_parallel_batches_of_one_turn(run):
+    batch = run.dispatcher.execute_parallel
+    assert _listed(batch([("list_shortlist", {})])[0]) == []
+    batch([("add_to_shortlist", {"firm_slug": "quillmoor-capital"})])
+    assert _listed(batch([("list_shortlist", {})])[0]) == ["quillmoor-capital"]
+    assert run.dispatcher.dedup_hits == 0
+
+
+def test_add_remove_add_across_parallel_batches_of_one_turn_is_true_to_the_store(run, store):
+    batch = run.dispatcher.execute_parallel
+    slug = {"firm_slug": "quillmoor-capital"}
+    batch([("add_to_shortlist", slug)])
+    batch([("remove_from_shortlist", slug)])
+    assert batch([("add_to_shortlist", slug)])[0]["shortlist_id"] == 2
+    assert store.final_state() == {"shortlist": ["quillmoor-capital"]}
+    assert run.dispatcher.dedup_hits == 0
+
+
+def test_add_remove_add_inside_one_parallel_batch_runs_every_write(run, store):
+    slug = {"firm_slug": "quillmoor-capital"}
+    results = run.dispatcher.execute_parallel(
+        [("add_to_shortlist", slug), ("remove_from_shortlist", slug), ("add_to_shortlist", slug)]
+    )
+    assert [r.get("shortlist_id") for r in results] == [1, None, 2]
+    assert store.final_state() == {"shortlist": ["quillmoor-capital"]}
+    assert run.dispatcher.dedup_hits == 0
+
+
+def test_two_identical_writes_inside_one_parallel_batch_run_once_and_count_a_hit(run, store):
+    # The same rule as for single calls: a write repeated straight after itself is answered with its first result.
+    slug = {"firm_slug": "quillmoor-capital"}
+    results = run.dispatcher.execute_parallel([("remove_from_shortlist", slug), ("remove_from_shortlist", slug)])
+    assert results[0] == results[1] and results[0]["success"] is False
+    run.dispatcher.execute_parallel([("add_to_shortlist", slug), ("add_to_shortlist", slug)])
+    assert store.final_state() == {"shortlist": ["quillmoor-capital"]}
+    assert run.dispatcher.dedup_hits == 2
+
+
+class _GatedStore:
+    """The store, where one named call waits (up to ``wait_s``) for another to finish before it returns or proceeds."""
+
+    def __init__(self, store, waiter, signaller, wait_s=0.3, wait_after=False):
+        self._store, self._waiter, self._signaller = store, waiter, signaller
+        self._wait_s, self._wait_after, self._done = wait_s, wait_after, threading.Event()
+
+    def __getattr__(self, name):
+        return getattr(self._store, name)
+
+    def _call(self, key, fn, *args):
+        if key == self._waiter and not self._wait_after:
+            self._done.wait(self._wait_s)
+        out = fn(*args)
+        if key == self._waiter and self._wait_after:
+            self._done.wait(self._wait_s)
+        if key == self._signaller:
+            self._done.set()
+        return out
+
+    def shortlist_add(self, user_id, firm_slug, notes):
+        return self._call(("add", firm_slug), self._store.shortlist_add, user_id, firm_slug, notes)
+
+    def shortlist_remove(self, user_id, firm_slug):
+        return self._call(("remove", firm_slug), self._store.shortlist_remove, user_id, firm_slug)
+
+    def shortlist_list(self, user_id):
+        return self._call(("list", None), self._store.shortlist_list, user_id)
+
+
+def _gated_dispatcher(store, **gate):
+    return tools.ToolDispatcher(bind_tools(ToolContext(_GatedStore(store, **gate))), CallDeduper())
+
+
+def test_two_writes_in_one_batch_reach_the_store_in_call_order_even_when_the_first_is_slow(store):
+    # The first add waits for the second to finish; run in call order, the second has not started, and the wait times out.
+    a, b = "quillmoor-capital", "vellisk-partners"
+    dispatcher = _gated_dispatcher(store, waiter=("add", a), signaller=("add", b))
+    out = dispatcher.execute_parallel([("add_to_shortlist", {"firm_slug": a}), ("add_to_shortlist", {"firm_slug": b})])
+    assert [r["shortlist_id"] for r in out] == [1, 2]
+
+
+def test_remove_then_add_in_one_batch_leaves_the_firm_listed_even_when_the_remove_is_slow(store):
+    x = "quillmoor-capital"
+    store.shortlist_add(1, x, None)
+    dispatcher = _gated_dispatcher(store, waiter=("remove", x), signaller=("add", x))
+    dispatcher.execute_parallel([("remove_from_shortlist", {"firm_slug": x}), ("add_to_shortlist", {"firm_slug": x})])
+    assert store.final_state() == {"shortlist": [x]}
+
+
+def test_a_read_in_a_batch_with_a_write_does_not_leave_a_stale_answer_in_the_cache(store):
+    # The read has its answer before the write and is slow to hand it back; it must not be cached past the write.
+    x = "quillmoor-capital"
+    dispatcher = _gated_dispatcher(store, waiter=("list", None), signaller=("add", x), wait_after=True)
+    dispatcher.execute_parallel([("list_shortlist", {}), ("add_to_shortlist", {"firm_slug": x})])
+    assert _listed(dispatcher.execute_parallel([("list_shortlist", {})])[0]) == [x]
+
+
+def test_a_write_behind_a_read_that_times_out_never_runs():
+    wrote = []
+    dispatcher = tools.ToolDispatcher(
+        {"slow": lambda: time.sleep(0.2) or {}, "w": lambda: wrote.append(1) or {}}, write_tools={"w"}, tool_timeout_s=0.05
+    )
+    with pytest.raises(timeouts.ToolTimeout):
+        dispatcher.execute_parallel([("slow", {}), ("w", {})])
+    time.sleep(0.3)
+    assert wrote == []
 
 
 def test_dispatcher_caches_error_results_too():

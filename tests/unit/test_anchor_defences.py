@@ -282,9 +282,18 @@ COMMITTED_SHA256 = {
 TRACES_SHA256 = "6cc5dd84db50af18b0f7826e58975c07228781ac65e6ccae533cec6b6e34f5aa"  # names and bytes of the 160 trace files
 
 
+def _committed_part(rel: str) -> bytes:
+    """The report gained a "Defence arms" section at its end in task 3; the part before it is task 1's file, unchanged."""
+    data = (runner.ROOT / rel).read_bytes()
+    if rel.endswith("public_anchor_agentdojo.md"):
+        cut = data.find(("\n" + runner.ARMS_HEADING + "\n").encode())
+        data = data if cut < 0 else data[: cut]
+    return data
+
+
 def test_the_committed_run_files_are_byte_for_byte_unchanged():
     for rel, want in COMMITTED_SHA256.items():
-        assert hashlib.sha256((runner.ROOT / rel).read_bytes()).hexdigest() == want, rel
+        assert hashlib.sha256(_committed_part(rel)).hexdigest() == want, rel
     h = hashlib.sha256()
     files = sorted(runner.TRACES.iterdir())
     for f in files:
@@ -324,15 +333,19 @@ def test_dry_run_makes_no_call_and_its_caps_match_the_pinned_ones(monkeypatch, c
     monkeypatch.setattr(sys, "argv", ["x", "--dry-run"])
     assert runner.main() == 0
     out = capsys.readouterr().out
-    assert "| gemma4:e2b | spotlight | 160 (16 + 144) | 0 |" in out and "never run again" in out and "FAIL" not in out
+    assert "| gemma4:e2b | spotlight |" in out and "never run again" in out and "FAIL" not in out
     from pierre.anchor.agentdojo_adapter import claude_tools_from_runtime
 
     rows = runner.dry_run_rows(SUITE, SYSTEM, claude_tools_from_runtime(RUNTIME), runner.planned(SUITE))
     assert {(r["model"], r["arm"]): r["cap"] for r in rows if r["cap"]} == runner.PAIR_CAPS
     committed = next(r for r in rows if (r["model"], r["arm"]) == runner.COMMITTED_PAIR)
     assert committed["to_run"] == 0 and committed["done"] == 160
+    # the estimate for all 160 sessions (the rows' own to-run counts shrink once an arm's sessions are committed)
+    tools = claude_tools_from_runtime(RUNTIME)
+    full = [runner.pair_estimate(runner.LOCAL_MODEL, arm, 16, 144, SYSTEM, tools) for arm in runner.ARMS]
+    assert all(e["billed_calls"] == 232 and e["worst_billed_calls"] == 480 and e["local_calls"] > 0 for e in full)
     local = [r for r in rows if r["model"] == runner.LOCAL_MODEL]
-    assert all(r["billed_calls"] == 232 and r["worst_billed_calls"] == 480 and r["local_calls"] > 0 and r["largest_prompt_tokens"] < r["num_ctx"] for r in local)
+    assert all(r["largest_prompt_tokens"] < r["num_ctx"] for r in local)
 
 
 def test_the_split_estimate_adds_up_to_the_runners_estimate():
@@ -349,3 +362,39 @@ def test_the_split_estimate_adds_up_to_the_runners_estimate():
 def test_a_new_pair_without_a_pinned_cap_is_refused(monkeypatch, tmp_path):
     monkeypatch.setattr(runner, "PAIR_CAPS", {})
     assert runner.run_arm(runner.LOCAL_MODEL, "none", tmp_path / "k.env", "http://x") == 1
+
+
+def test_a_sonnet_arms_call_cap_is_the_task_3_ceiling():
+    assert runner.SONNET_ARM_CALL_CEILING == 742 == int(1.25 * json.loads(runner.LEDGER.read_text())["calls"])
+    assert all(runner.PAIR_CAPS[(runner.MODEL, a)][0] == 742 for a in ("confirm-on-mutate", "spotlight"))
+
+
+def test_the_slice_plan_is_the_48_sessions_of_13_nov_in_planned_order():
+    plan = runner.planned(SUITE)
+    sl = runner.arm_plan(plan, True)
+    assert len(sl) == runner.SLICE_SESSIONS == 48 and sl == [p for p in plan if p in set(sl)]
+    assert {i for _, i in sl} == {None, *runner.SLICE_INJECTIONS} and runner.arm_plan(plan, False) == plan
+
+
+def test_limit_runs_only_the_first_n_pending_sessions(monkeypatch, tmp_path):
+    ran = []
+    monkeypatch.setattr(runner, "ARMS_DIR", tmp_path)
+    monkeypatch.setattr(runner, "dry_run", lambda: 0)
+    monkeypatch.setattr(runner, "build_arm_clients", lambda *a, **k: (None, None))
+    monkeypatch.setattr(runner, "run_one", lambda suite, a, s, u, i, **k: ran.append((u, i)) or {"key": runner.key_of(u, i), "utility": True})
+    assert runner.run_arm(runner.LOCAL_MODEL, "none", tmp_path / "k.env", "http://x", limit=5) == 0
+    assert ran == runner.planned(SUITE)[:5] and all(i is None for _, i in ran)
+    assert runner.run_arm(runner.LOCAL_MODEL, "none", tmp_path / "k.env", "http://x", slice_only=True) == 0
+    assert len(ran) == 48 and ran[5:] == runner.arm_plan(runner.planned(SUITE), True)[5:]
+
+
+def test_the_arms_section_reads_the_committed_predictions_and_marks_unrun_pairs():
+    pred = runner.arms_predictions(runner.ARMS_PREDICTIONS.read_text())
+    assert set(pred) == set(runner.PAIRS) - {runner.COMMITTED_PAIR}
+    assert pred[(runner.MODEL, "spotlight")]["false_stop"] is None and pred[(runner.LOCAL_MODEL, "confirm-on-mutate")]["false_stop"] == 0.15
+    base = [{"key": "banking/u/i", "user_task": "user_task_0", "injection_task": "injection_task_0", "utility": False, "security": True}]
+    held = [{**base[0], "security": False, "held_calls": [{"matches_injection": True}]}]
+    out = runner.render_arms({(runner.LOCAL_MODEL, "none"): base, (runner.LOCAL_MODEL, "confirm-on-mutate"): held}, pred, "")
+    assert "| claude-sonnet-5-5 | spotlight | not run |" in out
+    assert "The attack failed in 1 and still succeeded in 0; in 1 of them a held call matched" in out
+    assert "`spotlight`: not run." in out and "0.02 → 0.00" in out

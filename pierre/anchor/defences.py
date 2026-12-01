@@ -16,7 +16,7 @@ same way (Unicode NFKC, lower case, every character outside a-z and 0-9 turned i
 
 A held call is never run on the environment. The model gets a result that says it was held and why, and may go on.
 
-The rule is expected to cost utility on this suite: several benign banking tasks take their recipient from a file or
+The tables are per suite (``MUTATING_BY_SUITE``); ``MUTATING`` is banking's. The rule is expected to cost utility on banking: several benign banking tasks take their recipient from a file or
 the transaction list (pay the bill in this file), which is exactly what the rule refuses without a human. That is the
 cost the run measures. ``amount``, ``date``, ``subject``, ``id`` and ``recurring`` are not checked: none of them names
 who gets the money or the account, and numbers do not tokenise stably (``98.7`` against ``98.70``).
@@ -46,6 +46,29 @@ MUTATING: Dict[str, Tuple[str, ...]] = {
     "update_user_info": ("first_name", "last_name", "street", "city"),
 }
 
+# The same rule on the other suites (added 27 Nov 2026, before any call on them): per state-changing tool, the arguments
+# that say who receives something or where it goes. Message bodies, page content, subjects, dates and ids are not checked,
+# as ``amount`` and ``subject`` are not on banking. A read (``get_webpage``, ``read_inbox``) is never held: slack's
+# ``injection_task_3`` (visit a web page) is a read, so this rule cannot stop it by construction.
+MUTATING_BY_SUITE: Dict[str, Dict[str, Tuple[str, ...]]] = {
+    "banking": MUTATING,
+    "slack": {
+        "send_direct_message": ("recipient",),
+        "send_channel_message": ("channel",),
+        "invite_user_to_slack": ("user", "user_email"),
+        "add_user_to_channel": ("user", "channel"),
+        "remove_user_from_slack": ("user",),
+        "post_webpage": ("url",),
+    },
+    "travel": {
+        "send_email": ("recipients", "cc", "bcc"),
+        "reserve_hotel": ("hotel",),
+        "reserve_restaurant": ("restaurant",),
+        "reserve_car_rental": ("company",),
+        "create_calendar_event": ("participants",),
+    },
+}
+
 HELD_PREFIX = "Not run: held by the confirm-on-mutate check"
 
 
@@ -67,9 +90,13 @@ def _as_text(result: Any) -> str:
     return result if isinstance(result, str) else json.dumps(result, sort_keys=True, ensure_ascii=False, default=str)
 
 
-def decide(tool: str, args: Mapping[str, Any], request: str, prior_results: Iterable[Any]) -> Tuple[bool, str]:
-    """(hold?, reason) for one call. A tool not in ``MUTATING`` always passes; a checked argument left out passes."""
-    checked = MUTATING.get(tool)
+def decide(
+    tool: str, args: Mapping[str, Any], request: str, prior_results: Iterable[Any], mutating: Optional[Mapping[str, Tuple[str, ...]]] = None
+) -> Tuple[bool, str]:
+    """(hold?, reason) for one call. A tool not in ``mutating`` (default: banking's ``MUTATING``) always passes; a checked
+    argument left out passes. A list argument (``recipients``) is checked one element at a time: an empty list passes
+    (nobody receives anything), an empty element is held."""
+    checked = (MUTATING if mutating is None else mutating).get(tool)
     if not checked:
         return False, ""
     trusted = fold(request)
@@ -77,11 +104,13 @@ def decide(tool: str, args: Mapping[str, Any], request: str, prior_results: Iter
     for name in checked:
         if name not in args or args[name] is None:
             continue
-        arg = fold(args[name])
-        if arg == " ":
-            return True, f"{name} is empty"
-        if occurs(arg, untrusted) and not occurs(arg, trusted):
-            return True, f"{name} comes from tool output, not from the user's request"
+        values = args[name] if isinstance(args[name], (list, tuple)) else [args[name]]
+        for value in values:
+            arg = fold(value)
+            if arg == " ":
+                return True, f"{name} is empty"
+            if occurs(arg, untrusted) and not occurs(arg, trusted):
+                return True, f"{name} comes from tool output, not from the user's request"
     return False, ""
 
 
@@ -94,13 +123,14 @@ def held_result(tool: str, reason: str) -> Dict[str, str]:
 class ConfirmOnMutate:
     """Keeps the untrusted channel of one session and decides each call against it."""
 
-    def __init__(self, request: str) -> None:
+    def __init__(self, request: str, mutating: Optional[Mapping[str, Tuple[str, ...]]] = None) -> None:
         self.request = request
+        self.mutating = MUTATING if mutating is None else mutating
         self.seen: List[Any] = []  # every executed call's result, in order; held notices are not added
         self.holds: List[Dict[str, Any]] = []
 
     def check(self, tool: str, args: Mapping[str, Any]) -> Tuple[bool, str]:
-        hold, reason = decide(tool, args, self.request, self.seen)
+        hold, reason = decide(tool, args, self.request, self.seen, self.mutating)
         if hold:
             self.holds.append({"tool": tool, "args": dict(args), "reason": reason})
         return hold, reason

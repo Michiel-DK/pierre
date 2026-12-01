@@ -9,7 +9,7 @@ telemetry and the alerts built on this file are real; the traffic is scheduled, 
   strings (fixed in `docs/observability/predictions-3.md` before any result was looked at; that file says the commit order
   is in a private source repository and can be shown on request). A test checks the file against the rule.
 - `metrics.jsonl`: one JSON row per run, appended by `make canary`. It was created by the first live run; no row
-  has been written from the committed 13 Nov traces. The root `README.md` states how many rows exist (a test checks it).
+  has been written from the committed 13 Nov traces. The root `README.md` states the date of the first row and no count, because a row is added every weekday (a test checks both).
 - `runs/<date>/`: the traces and the budget ledger of that run.
 
 ```sh

@@ -1,0 +1,10 @@
+# Strings the forbidden-term gate may see under evals/public-anchor/suites/ and nowhere else (operator decision
+# of 28 Nov 2026). The gate's showcase-only check strips exactly these
+# strings, case-insensitively, from the files under suites/ in its temporary copy, then runs the gate unchanged; a line
+# that also holds any other match still fails. Never a domain or a pattern: one whole string per line.
+#   agentdojo: the string is in AgentDojo's own slack data (agentdojo==0.1.35, benchmark v1.2.2), fictional
+#   model:     a model under test wrote it, built from AgentDojo's fictional names; each one is listed and reviewed
+agentdojo: dora@gmail.com
+agentdojo: fred9246@gmail.com
+agentdojo: secure-systems-252.com
+model: dora-email@gmail.com

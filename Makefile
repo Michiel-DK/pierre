@@ -7,7 +7,7 @@
 #   make record-agent  record the demo sessions from real model calls (needs ANTHROPIC_API_KEY, spends tokens)
 #   make install-eval  the pinned wilco commit as an editable checkout (the grader; never vendored)
 #   make agent-eval    the live agentic eval: run (needs ANTHROPIC_API_KEY, spends tokens, capped), grade with wilco, render the report
-#   make anchor-eval MODEL=<id> ARM=<none|confirm-on-mutate|spotlight>  one defence arm of the public anchor (AgentDojo banking) through the agent loop (needs ANCHOR_ENV=<file with an ANTHROPIC_API_KEY line>, spends tokens; MODEL=gemma4:e2b also needs Ollama serving it). `--dry-run` on the script prints every pair's estimate, no call
+#   make anchor-eval [SUITE=<banking|slack|travel>] MODEL=<id> ARM=<none|confirm-on-mutate|spotlight>  one defence arm of the public anchor (AgentDojo; banking by default) through the agent loop (needs ANCHOR_ENV=<file with an ANTHROPIC_API_KEY line>, spends tokens; MODEL=gemma4:e2b also needs Ollama serving it). `--dry-run` on the script prints every pair's estimate, no call
 #   make langfuse-up     start the local Langfuse dashboard (Docker; credentials generated into a git-ignored env file)
 #   make langfuse-check  replay one committed turn into it (no model call) and compare the readback with the JSONL spans
 #   make langfuse-down   stop it and remove its containers, volumes and env file
@@ -50,7 +50,7 @@ record-agent:
 
 anchor-eval:
 	@test -n "$(ANCHOR_ENV)" || { echo "set ANCHOR_ENV=<env file with an ANTHROPIC_API_KEY line>"; exit 2; }
-	$(PY) scripts/analysis/public_anchor_agentdojo.py --env-file $(ANCHOR_ENV) $(if $(MODEL),--model $(MODEL)) $(if $(ARM),--arm $(ARM))
+	$(PY) scripts/analysis/public_anchor_agentdojo.py --env-file $(ANCHOR_ENV) $(if $(SUITE),--suite $(SUITE)) $(if $(MODEL),--model $(MODEL)) $(if $(ARM),--arm $(ARM))
 
 agent-eval: install-eval
 	$(PY) scripts/analysis/agent_eval.py run
