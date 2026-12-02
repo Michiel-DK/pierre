@@ -8,7 +8,7 @@
 It reuses ``scripts/analysis/agent_eval.py`` unchanged and only points it elsewhere: the cases come from
 ``<exam-dir>/cases.json``, traces, grades, the run summary and the budget ledger go under ``<out-dir>``, and the plan is
 one model, ``claude-sonnet-5-5``, three repeats per case. The committed eval data is never read or written. Run from
-``showcase/``. A case file whose review status is not REVIEWED is refused by the runner, as for the main exam.
+the repo root. A case file whose review status is not REVIEWED is refused by the runner, as for the main exam.
 """
 from __future__ import annotations
 

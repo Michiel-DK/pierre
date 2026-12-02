@@ -296,7 +296,7 @@ def render_markdown(report: dict, *, captured_at: str | None = None) -> str:
         lines.append(">")
         lines.append(
             f"> **Sample size.** {n_legit} legitimate and {n_fab} fabricated claims, written and "
-            f"labeled by the author. Zero errors on samples this small still allow a true "
+            f"labeled by Claude, not by hand. Zero errors on samples this small still allow a true "
             f"false-positive rate up to ~{3 / n_legit:.0%} and a true recall down to "
             f"~{1 - 3 / n_fab:.0%} (95%, rule of three)."
         )

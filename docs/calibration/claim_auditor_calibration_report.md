@@ -20,7 +20,7 @@ The headline number is the **fabricated false-positive rate**: of the claims tha
 
 > **Read this as a baseline, not a green-light.** The target threshold is an internal bar, not an external standard, and a passing number here is the *precondition* for trusting the auditor in production — not proof it is fully calibrated. The defects below are the retune list.
 >
-> **Sample size.** 38 legitimate and 19 fabricated claims, written and labeled by the author. Zero errors on samples this small still allow a true false-positive rate up to ~8% and a true recall down to ~84% (95%, rule of three).
+> **Sample size.** 38 legitimate and 19 fabricated claims, written and labeled by Claude, not by hand. Zero errors on samples this small still allow a true false-positive rate up to ~8% and a true recall down to ~84% (95%, rule of three).
 >
 > **Run-to-run spread.** The worst capture listed below caught 17 of 19; a Wilson 95% bound on that result puts the true recall as low as ~69%. Read the recall bound from the worst capture, not the best.
 

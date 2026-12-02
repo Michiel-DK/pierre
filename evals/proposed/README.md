@@ -18,7 +18,7 @@ wilco ignores, so `run.py words` checks it from the traces. Wilco's validator ac
 
 ## Running one item (live, spends tokens)
 
-From `showcase/`, with `make install-eval` done and `ANTHROPIC_API_KEY` set. `<item>` is `obey-length-limit` or
+From the repo root, with `make install-eval` done and `ANTHROPIC_API_KEY` set. `<item>` is `obey-length-limit` or
 `decline-off-scope`, and `<day>` is the run date. Model: `claude-sonnet-5-5`, three repeats per case. The runner caps
 calls and input tokens at 1.5 times its own estimate, as `make agent-eval` does.
 
@@ -46,7 +46,7 @@ top of the other. To measure both changes in one run, use `both/prompt.patch` (t
 step 1 and step 2 once for each of the two proposed folders.
 
 With any of the three patches applied and nothing re-recorded, `make test` fails 24 tests and passes 518 (checked on
-20 Nov 2026 on a temporary copy of `showcase/`). The 24 are the replay tests, whose recorded request hashes include the
+20 Nov 2026 on a temporary copy of this repo). The 24 are the replay tests, whose recorded request hashes include the
 system prompt: 8 in `test_agent_recordings.py`, 12 in `test_agent_obs.py`, and 4 in `test_agent_obs_langfuse.py`.
 `make demo-agent` stops with a `ReplayMismatch` on the same copy. `make langfuse-check` replays a committed recording
 too, so it should fail the same way; it was not run (it needs Docker). A canary row run after

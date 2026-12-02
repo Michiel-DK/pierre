@@ -26,8 +26,8 @@ and a fair-inference one, `q_fair_sector_adjacent`, in the second. The report li
 **2. The competitor warning never fired.**
 The matcher was meant to flag a VC firm that had already backed one of the founder's competitors (a -20% penalty and
 a "direct competitor" line in the report). It did that when the embedding similarity between the pitch and one of
-the firm's portfolio companies reached 0.80. Across 170,088 real pitch↔company comparisons the highest similarity
-was 0.733, so the warning could never trigger. The threshold had been tuned on company↔company pairs, which score
+the firm's portfolio companies reached 0.80. Across 170,088 comparisons (six test pitches against every portfolio-company embedding in the private corpus) the
+highest similarity was 0.733, so the warning could never trigger. The threshold had been tuned on company↔company pairs, which score
 higher than a short pitch against a company description. Two related thresholds had the same problem.
 → [report](docs/calibration/threshold_reachability_report.md)
 
