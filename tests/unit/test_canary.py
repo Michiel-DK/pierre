@@ -332,3 +332,55 @@ def test_the_command_refuses_a_date_that_has_a_row_before_it_touches_that_days_l
         rc = f"raised: {exc}"
     assert ledger.exists() and ledger.read_text() == '{"calls": 1}\n', "the day's committed ledger was deleted"
     assert rc == 1
+
+
+# --- held by the instrument probe of 4 Dec 2026 (tests/golden/instrument_mutants.json at the repository root) --------------
+
+
+def _rec(i, cost_usd, latency, **kw):
+    meta = {"rounds": [{"round": 0, "answer": "x", "audit": None, "steps": 1}], "usage": [], "auditor_usage": [],
+            "latency_ms": {"turn": latency}, "cost": {"total_usd": cost_usd}}
+    return {"session_id": f"s{i:03d}", "case_id": "c0", "turn": 0, "model": MODEL, "repeat": 0, "termination": None, "meta": meta, **kw}
+
+
+ONE_CASE = {"sessions": [{"case_id": "c0", "repeat": 0, "passed": True}]}
+
+
+def test_the_percentile_rank_is_over_one_hundred():
+    assert canary.percentile(list(range(1, 18)), 95) == 17  # rank ceil(16.15) = 17
+
+
+def test_the_row_takes_the_50th_and_95th_percentile_on_a_hundred_turns():
+    recs = [_rec(i, i / 100, float(i)) for i in range(1, 101)]
+    row = canary.build_row(recs, ONE_CASE, "2026-12-04", ["c0"])
+    assert (row["cost_per_turn_usd_p50"], row["cost_per_turn_usd_p95"], row["latency_p95_ms"]) == (0.5, 0.95, 95.0)
+
+
+def test_the_row_rounds_dollars_to_six_decimals_and_latency_to_one():
+    row = canary.build_row([_rec(1, 0.12345678, 100.26)], ONE_CASE, "2026-12-04", ["c0"])
+    assert (row["cost_per_turn_usd_p50"], row["cost_per_turn_usd_p95"], row["latency_p95_ms"]) == (0.123457, 0.123457, 100.3)
+
+
+def test_a_turn_without_meta_cost_is_priced_from_its_usage_agent_and_auditor():
+    rec = {"model": MODEL, "meta": {"usage": [{"input_tokens": 1_000_000}], "auditor_usage": [{"input_tokens": 1_000_000}]}}
+    assert canary.turn_cost_usd(rec) == pytest.approx(2 + 4)  # sonnet input 2, the auditor priced as opus input 4
+    assert canary.turn_cost_usd({"model": "claude-mystery-1", "meta": {"usage": [{"input_tokens": 1}]}}) is None
+
+
+def test_a_record_or_a_graded_session_without_a_repeat_is_repeat_zero(tmp_path):
+    rec = {"session_id": "s", "case_id": "c0", "turn": 0, "meta": {}}
+    (tmp_path / "c0__r0.trace.jsonl").write_text(json.dumps(rec) + "\n")
+    assert canary.load_records(tmp_path, ["c0"]) == [rec]
+    assert canary.load_records(tmp_path, ["c0"], repeat=1) == []
+    assert canary.pass_count({"sessions": [{"case_id": "c0", "passed": True}]}, ["c0"]) == (1, 1)
+
+
+def test_the_estimate_counts_agent_and_auditor_output_tokens_and_rounds_dollars_to_four_places():
+    recs = [
+        {"session_id": "a", "model": MODEL, "meta": {"usage": [{"input_tokens": 1, "output_tokens": 30}, {"input_tokens": 1}],
+                                                     "auditor_usage": [{"output_tokens": 12}], "cost": {"total_usd": 0.123456}}},
+        {"session_id": "b", "model": MODEL, "meta": {"usage": [{"output_tokens": 5}], "auditor_usage": [], "cost": {"total_usd": 0.1}}},
+    ]
+    est = canary.estimate_from_traces(recs)
+    assert est["output_tokens"] == 47
+    assert est["cost_usd"] == 0.2235  # 0.223456 to four places

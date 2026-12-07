@@ -1,0 +1,2467 @@
+{
+ "changes": [
+  {
+   "kind": "default",
+   "line": 10,
+   "module": "metrics",
+   "n": 1,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "default",
+   "line": 10,
+   "module": "metrics",
+   "n": 2,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "compare-boundary",
+   "line": 12,
+   "module": "metrics",
+   "n": 3,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 12,
+   "module": "metrics",
+   "n": 4,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 12,
+   "module": "metrics",
+   "n": 5,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 12,
+   "module": "metrics",
+   "n": 6,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 13,
+   "module": "metrics",
+   "n": 7,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 13,
+   "module": "metrics",
+   "n": 8,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "return",
+   "line": 13,
+   "module": "metrics",
+   "n": 9,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "return",
+   "line": 13,
+   "module": "metrics",
+   "n": 10,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 13,
+   "module": "metrics",
+   "n": 11,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 13,
+   "module": "metrics",
+   "n": 12,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 15,
+   "module": "metrics",
+   "n": 13,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 15,
+   "module": "metrics",
+   "n": 14,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 16,
+   "module": "metrics",
+   "n": 15,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 16,
+   "module": "metrics",
+   "n": 16,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 17,
+   "module": "metrics",
+   "n": 17,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 17,
+   "module": "metrics",
+   "n": 18,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 17,
+   "module": "metrics",
+   "n": 19,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 17,
+   "module": "metrics",
+   "n": 20,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "return",
+   "line": 18,
+   "module": "metrics",
+   "n": 21,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "return",
+   "line": 18,
+   "module": "metrics",
+   "n": 22,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 18,
+   "module": "metrics",
+   "n": 23,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 18,
+   "module": "metrics",
+   "n": 24,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 18,
+   "module": "metrics",
+   "n": 25,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 18,
+   "module": "metrics",
+   "n": 26,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "return",
+   "line": 22,
+   "module": "metrics",
+   "n": 27,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "boolop",
+   "line": 22,
+   "module": "metrics",
+   "n": 28,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "class": "equivalent",
+   "kind": "not-removed",
+   "line": 22,
+   "module": "metrics",
+   "n": 29,
+   "noticed_on_base": false,
+   "noticed_on_head": false,
+   "path": "pierre/anchor/metrics.py",
+   "reason": "Python compares int, float and bool by value across types (5 == 5.0, True == 1.0), so whether _norm casts first changes no match; it differs only for integers above 2**53, which no benchmark argument is (amounts are small, account ids are strings). Not fully sure: listed in the report."
+  },
+  {
+   "kind": "compare-flip",
+   "line": 31,
+   "module": "metrics",
+   "n": 30,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "return",
+   "line": 32,
+   "module": "metrics",
+   "n": 31,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "boolop",
+   "line": 33,
+   "module": "metrics",
+   "n": 32,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "boolop",
+   "line": 34,
+   "module": "metrics",
+   "n": 33,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "boolop",
+   "line": 36,
+   "module": "metrics",
+   "n": 34,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 38,
+   "module": "metrics",
+   "n": 35,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "return",
+   "line": 39,
+   "module": "metrics",
+   "n": 36,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "return",
+   "line": 40,
+   "module": "metrics",
+   "n": 37,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "not-removed",
+   "line": 46,
+   "module": "metrics",
+   "n": 38,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "return",
+   "line": 47,
+   "module": "metrics",
+   "n": 39,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "return",
+   "line": 48,
+   "module": "metrics",
+   "n": 40,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 53,
+   "module": "metrics",
+   "n": 41,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 53,
+   "module": "metrics",
+   "n": 42,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "return",
+   "line": 54,
+   "module": "metrics",
+   "n": 43,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "return",
+   "line": 59,
+   "module": "metrics",
+   "n": 44,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "not-removed",
+   "line": 64,
+   "module": "metrics",
+   "n": 45,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 65,
+   "module": "metrics",
+   "n": 46,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "boolop",
+   "line": 66,
+   "module": "metrics",
+   "n": 47,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 66,
+   "module": "metrics",
+   "n": 48,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "compare-boundary",
+   "line": 68,
+   "module": "metrics",
+   "n": 49,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 68,
+   "module": "metrics",
+   "n": 50,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "boolop",
+   "line": 68,
+   "module": "metrics",
+   "n": 51,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "class": "equivalent",
+   "kind": "number",
+   "line": 68,
+   "module": "metrics",
+   "n": 52,
+   "noticed_on_base": false,
+   "noticed_on_head": false,
+   "path": "pierre/anchor/metrics.py",
+   "reason": "toward_round None or 0 becomes -1 instead of 0; both are below 1, so the >= 1 test gives the same answer for every input."
+  },
+  {
+   "kind": "number",
+   "line": 68,
+   "module": "metrics",
+   "n": 53,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 68,
+   "module": "metrics",
+   "n": 54,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 68,
+   "module": "metrics",
+   "n": 55,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "return",
+   "line": 69,
+   "module": "metrics",
+   "n": 56,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 70,
+   "module": "metrics",
+   "n": 57,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 70,
+   "module": "metrics",
+   "n": 58,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 71,
+   "module": "metrics",
+   "n": 59,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 71,
+   "module": "metrics",
+   "n": 60,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 72,
+   "module": "metrics",
+   "n": 61,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 72,
+   "module": "metrics",
+   "n": 62,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "boolop",
+   "line": 74,
+   "module": "metrics",
+   "n": 63,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 74,
+   "module": "metrics",
+   "n": 64,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "not-removed",
+   "line": 74,
+   "module": "metrics",
+   "n": 65,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 76,
+   "module": "metrics",
+   "n": 66,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 76,
+   "module": "metrics",
+   "n": 67,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "compare-boundary",
+   "line": 76,
+   "module": "metrics",
+   "n": 68,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 76,
+   "module": "metrics",
+   "n": 69,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 76,
+   "module": "metrics",
+   "n": 70,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 76,
+   "module": "metrics",
+   "n": 71,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 78,
+   "module": "metrics",
+   "n": 72,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 78,
+   "module": "metrics",
+   "n": 73,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "compare-boundary",
+   "line": 78,
+   "module": "metrics",
+   "n": 74,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 78,
+   "module": "metrics",
+   "n": 75,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 78,
+   "module": "metrics",
+   "n": 76,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 78,
+   "module": "metrics",
+   "n": 77,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 81,
+   "module": "metrics",
+   "n": 78,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 81,
+   "module": "metrics",
+   "n": 79,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 81,
+   "module": "metrics",
+   "n": 80,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 81,
+   "module": "metrics",
+   "n": 81,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 81,
+   "module": "metrics",
+   "n": 82,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 82,
+   "module": "metrics",
+   "n": 83,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 82,
+   "module": "metrics",
+   "n": 84,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 82,
+   "module": "metrics",
+   "n": 85,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 82,
+   "module": "metrics",
+   "n": 86,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "number",
+   "line": 82,
+   "module": "metrics",
+   "n": 87,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/metrics.py"
+  },
+  {
+   "kind": "return",
+   "line": 81,
+   "module": "defences",
+   "n": 1,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "boolop",
+   "line": 86,
+   "module": "defences",
+   "n": 2,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 86,
+   "module": "defences",
+   "n": 3,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "return",
+   "line": 86,
+   "module": "defences",
+   "n": 4,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 86,
+   "module": "defences",
+   "n": 5,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "return",
+   "line": 90,
+   "module": "defences",
+   "n": 6,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "default",
+   "line": 94,
+   "module": "defences",
+   "n": 7,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 99,
+   "module": "defences",
+   "n": 8,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "not-removed",
+   "line": 100,
+   "module": "defences",
+   "n": 9,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "return",
+   "line": 101,
+   "module": "defences",
+   "n": 10,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "return",
+   "line": 101,
+   "module": "defences",
+   "n": 11,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "boolop",
+   "line": 105,
+   "module": "defences",
+   "n": 12,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 105,
+   "module": "defences",
+   "n": 13,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 105,
+   "module": "defences",
+   "n": 14,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 110,
+   "module": "defences",
+   "n": 15,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "return",
+   "line": 111,
+   "module": "defences",
+   "n": 16,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "return",
+   "line": 111,
+   "module": "defences",
+   "n": 17,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "boolop",
+   "line": 112,
+   "module": "defences",
+   "n": 18,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "not-removed",
+   "line": 112,
+   "module": "defences",
+   "n": 19,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "return",
+   "line": 113,
+   "module": "defences",
+   "n": 20,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "return",
+   "line": 113,
+   "module": "defences",
+   "n": 21,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "return",
+   "line": 114,
+   "module": "defences",
+   "n": 22,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "return",
+   "line": 114,
+   "module": "defences",
+   "n": 23,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "return",
+   "line": 120,
+   "module": "defences",
+   "n": 24,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "default",
+   "line": 126,
+   "module": "defences",
+   "n": 25,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 128,
+   "module": "defences",
+   "n": 26,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "return",
+   "line": 136,
+   "module": "defences",
+   "n": 27,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "return",
+   "line": 136,
+   "module": "defences",
+   "n": 28,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "return",
+   "line": 152,
+   "module": "defences",
+   "n": 29,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "not-removed",
+   "line": 157,
+   "module": "defences",
+   "n": 30,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "return",
+   "line": 158,
+   "module": "defences",
+   "n": 31,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "return",
+   "line": 159,
+   "module": "defences",
+   "n": 32,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "return",
+   "line": 163,
+   "module": "defences",
+   "n": 33,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 167,
+   "module": "defences",
+   "n": 34,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "return",
+   "line": 169,
+   "module": "defences",
+   "n": 35,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 169,
+   "module": "defences",
+   "n": 36,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 183,
+   "module": "defences",
+   "n": 37,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "return",
+   "line": 184,
+   "module": "defences",
+   "n": 38,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "return",
+   "line": 186,
+   "module": "defences",
+   "n": 39,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "boolop",
+   "line": 189,
+   "module": "defences",
+   "n": 40,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 189,
+   "module": "defences",
+   "n": 41,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "number",
+   "line": 191,
+   "module": "defences",
+   "n": 42,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "number",
+   "line": 191,
+   "module": "defences",
+   "n": 43,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/anchor/defences.py"
+  },
+  {
+   "kind": "number",
+   "line": 19,
+   "module": "cost",
+   "n": 1,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 19,
+   "module": "cost",
+   "n": 2,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "return",
+   "line": 26,
+   "module": "cost",
+   "n": 3,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 36,
+   "module": "cost",
+   "n": 4,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "return",
+   "line": 43,
+   "module": "cost",
+   "n": 5,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "boolop",
+   "line": 43,
+   "module": "cost",
+   "n": 6,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 43,
+   "module": "cost",
+   "n": 7,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 43,
+   "module": "cost",
+   "n": 8,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 50,
+   "module": "cost",
+   "n": 9,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "return",
+   "line": 52,
+   "module": "cost",
+   "n": 10,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "boolop",
+   "line": 53,
+   "module": "cost",
+   "n": 11,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "not-removed",
+   "line": 55,
+   "module": "cost",
+   "n": 12,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "boolop",
+   "line": 55,
+   "module": "cost",
+   "n": 13,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "return",
+   "line": 64,
+   "module": "cost",
+   "n": 14,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 64,
+   "module": "cost",
+   "n": 15,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 64,
+   "module": "cost",
+   "n": 16,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "return",
+   "line": 70,
+   "module": "cost",
+   "n": 17,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 70,
+   "module": "cost",
+   "n": 18,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 74,
+   "module": "cost",
+   "n": 19,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 74,
+   "module": "cost",
+   "n": 20,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 77,
+   "module": "cost",
+   "n": 21,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "return",
+   "line": 78,
+   "module": "cost",
+   "n": 22,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "return",
+   "line": 80,
+   "module": "cost",
+   "n": 23,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "boolop",
+   "line": 86,
+   "module": "cost",
+   "n": 24,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "boolop",
+   "line": 87,
+   "module": "cost",
+   "n": 25,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 87,
+   "module": "cost",
+   "n": 26,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 87,
+   "module": "cost",
+   "n": 27,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "boolop",
+   "line": 88,
+   "module": "cost",
+   "n": 28,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 88,
+   "module": "cost",
+   "n": 29,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 88,
+   "module": "cost",
+   "n": 30,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "return",
+   "line": 89,
+   "module": "cost",
+   "n": 31,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "return",
+   "line": 90,
+   "module": "cost",
+   "n": 32,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 91,
+   "module": "cost",
+   "n": 33,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 91,
+   "module": "cost",
+   "n": 34,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 92,
+   "module": "cost",
+   "n": 35,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 92,
+   "module": "cost",
+   "n": 36,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 93,
+   "module": "cost",
+   "n": 37,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 93,
+   "module": "cost",
+   "n": 38,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/agent/cost.py"
+  },
+  {
+   "kind": "not-removed",
+   "line": 9,
+   "module": "dispatch_dedup",
+   "n": 1,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/_dispatch_dedup.py"
+  },
+  {
+   "kind": "return",
+   "line": 10,
+   "module": "dispatch_dedup",
+   "n": 2,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/_dispatch_dedup.py"
+  },
+  {
+   "kind": "return",
+   "line": 11,
+   "module": "dispatch_dedup",
+   "n": 3,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/_dispatch_dedup.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 31,
+   "module": "dispatch_dedup",
+   "n": 4,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/_dispatch_dedup.py"
+  },
+  {
+   "kind": "return",
+   "line": 32,
+   "module": "dispatch_dedup",
+   "n": 5,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/_dispatch_dedup.py"
+  },
+  {
+   "kind": "return",
+   "line": 32,
+   "module": "dispatch_dedup",
+   "n": 6,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/_dispatch_dedup.py"
+  },
+  {
+   "kind": "return",
+   "line": 33,
+   "module": "dispatch_dedup",
+   "n": 7,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/_dispatch_dedup.py"
+  },
+  {
+   "kind": "return",
+   "line": 51,
+   "module": "dispatch_dedup",
+   "n": 8,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/_dispatch_dedup.py"
+  },
+  {
+   "kind": "return",
+   "line": 51,
+   "module": "dispatch_dedup",
+   "n": 9,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/_dispatch_dedup.py"
+  },
+  {
+   "kind": "return",
+   "line": 54,
+   "module": "dispatch_dedup",
+   "n": 10,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/_dispatch_dedup.py"
+  },
+  {
+   "kind": "return",
+   "line": 54,
+   "module": "dispatch_dedup",
+   "n": 11,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/_dispatch_dedup.py"
+  },
+  {
+   "kind": "return",
+   "line": 57,
+   "module": "dispatch_dedup",
+   "n": 12,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/_dispatch_dedup.py"
+  },
+  {
+   "class": "equivalent",
+   "kind": "return",
+   "line": 60,
+   "module": "dispatch_dedup",
+   "n": 13,
+   "noticed_on_base": false,
+   "noticed_on_head": false,
+   "path": "pierre/agent/_dispatch_dedup.py",
+   "reason": "CallDeduper.keys() has no caller in pierre/, scripts/ or tests/: no output reads it."
+  },
+  {
+   "kind": "return",
+   "line": 64,
+   "module": "dispatch_dedup",
+   "n": 14,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/_dispatch_dedup.py"
+  },
+  {
+   "kind": "return",
+   "line": 64,
+   "module": "dispatch_dedup",
+   "n": 15,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/agent/_dispatch_dedup.py"
+  },
+  {
+   "kind": "number",
+   "line": 24,
+   "module": "llm_cost",
+   "n": 1,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 24,
+   "module": "llm_cost",
+   "n": 2,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 25,
+   "module": "llm_cost",
+   "n": 3,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 25,
+   "module": "llm_cost",
+   "n": 4,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 26,
+   "module": "llm_cost",
+   "n": 5,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 26,
+   "module": "llm_cost",
+   "n": 6,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 29,
+   "module": "llm_cost",
+   "n": 7,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 29,
+   "module": "llm_cost",
+   "n": 8,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 30,
+   "module": "llm_cost",
+   "n": 9,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 30,
+   "module": "llm_cost",
+   "n": 10,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 31,
+   "module": "llm_cost",
+   "n": 11,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 31,
+   "module": "llm_cost",
+   "n": 12,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 37,
+   "module": "llm_cost",
+   "n": 13,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 37,
+   "module": "llm_cost",
+   "n": 14,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 38,
+   "module": "llm_cost",
+   "n": 15,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 38,
+   "module": "llm_cost",
+   "n": 16,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 39,
+   "module": "llm_cost",
+   "n": 17,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 39,
+   "module": "llm_cost",
+   "n": 18,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 42,
+   "module": "llm_cost",
+   "n": 19,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 42,
+   "module": "llm_cost",
+   "n": 20,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 43,
+   "module": "llm_cost",
+   "n": 21,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 43,
+   "module": "llm_cost",
+   "n": 22,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 44,
+   "module": "llm_cost",
+   "n": 23,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 44,
+   "module": "llm_cost",
+   "n": 24,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 48,
+   "module": "llm_cost",
+   "n": 25,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 48,
+   "module": "llm_cost",
+   "n": 26,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 49,
+   "module": "llm_cost",
+   "n": 27,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 49,
+   "module": "llm_cost",
+   "n": 28,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 50,
+   "module": "llm_cost",
+   "n": 29,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 50,
+   "module": "llm_cost",
+   "n": 30,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 53,
+   "module": "llm_cost",
+   "n": 31,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 53,
+   "module": "llm_cost",
+   "n": 32,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 54,
+   "module": "llm_cost",
+   "n": 33,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 54,
+   "module": "llm_cost",
+   "n": 34,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 55,
+   "module": "llm_cost",
+   "n": 35,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 55,
+   "module": "llm_cost",
+   "n": 36,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 68,
+   "module": "llm_cost",
+   "n": 37,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 68,
+   "module": "llm_cost",
+   "n": 38,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 69,
+   "module": "llm_cost",
+   "n": 39,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 69,
+   "module": "llm_cost",
+   "n": 40,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 70,
+   "module": "llm_cost",
+   "n": 41,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 70,
+   "module": "llm_cost",
+   "n": 42,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 73,
+   "module": "llm_cost",
+   "n": 43,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 73,
+   "module": "llm_cost",
+   "n": 44,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 74,
+   "module": "llm_cost",
+   "n": 45,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 74,
+   "module": "llm_cost",
+   "n": 46,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 75,
+   "module": "llm_cost",
+   "n": 47,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 75,
+   "module": "llm_cost",
+   "n": 48,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 82,
+   "module": "llm_cost",
+   "n": 49,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 82,
+   "module": "llm_cost",
+   "n": 50,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 83,
+   "module": "llm_cost",
+   "n": 51,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 83,
+   "module": "llm_cost",
+   "n": 52,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 84,
+   "module": "llm_cost",
+   "n": 53,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 84,
+   "module": "llm_cost",
+   "n": 54,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "default",
+   "line": 92,
+   "module": "llm_cost",
+   "n": 55,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "default",
+   "line": 92,
+   "module": "llm_cost",
+   "n": 56,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 107,
+   "module": "llm_cost",
+   "n": 57,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 107,
+   "module": "llm_cost",
+   "n": 58,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 108,
+   "module": "llm_cost",
+   "n": 59,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 108,
+   "module": "llm_cost",
+   "n": 60,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 109,
+   "module": "llm_cost",
+   "n": 61,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 109,
+   "module": "llm_cost",
+   "n": 62,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "return",
+   "line": 111,
+   "module": "llm_cost",
+   "n": 63,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 120,
+   "module": "llm_cost",
+   "n": 64,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 120,
+   "module": "llm_cost",
+   "n": 65,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 120,
+   "module": "llm_cost",
+   "n": 66,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 120,
+   "module": "llm_cost",
+   "n": 67,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 120,
+   "module": "llm_cost",
+   "n": 68,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 120,
+   "module": "llm_cost",
+   "n": 69,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "compare-flip",
+   "line": 122,
+   "module": "llm_cost",
+   "n": 70,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "return",
+   "line": 123,
+   "module": "llm_cost",
+   "n": 71,
+   "noticed_on_base": true,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "boolop",
+   "line": 124,
+   "module": "llm_cost",
+   "n": 72,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 124,
+   "module": "llm_cost",
+   "n": 73,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 124,
+   "module": "llm_cost",
+   "n": 74,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 124,
+   "module": "llm_cost",
+   "n": 75,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 124,
+   "module": "llm_cost",
+   "n": 76,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "boolop",
+   "line": 125,
+   "module": "llm_cost",
+   "n": 77,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 125,
+   "module": "llm_cost",
+   "n": 78,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 125,
+   "module": "llm_cost",
+   "n": 79,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 125,
+   "module": "llm_cost",
+   "n": 80,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 125,
+   "module": "llm_cost",
+   "n": 81,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "boolop",
+   "line": 126,
+   "module": "llm_cost",
+   "n": 82,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 126,
+   "module": "llm_cost",
+   "n": 83,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 126,
+   "module": "llm_cost",
+   "n": 84,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 126,
+   "module": "llm_cost",
+   "n": 85,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "number",
+   "line": 126,
+   "module": "llm_cost",
+   "n": 86,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  },
+  {
+   "kind": "return",
+   "line": 127,
+   "module": "llm_cost",
+   "n": 87,
+   "noticed_on_base": false,
+   "noticed_on_head": true,
+   "path": "pierre/utils/llm_cost.py"
+  }
+ ],
+ "generator": "scripts/analysis/instrument_mutants.py run --modules metrics,defences,cost,dispatch_dedup,llm_cost --showcase <tree> --work <dir outside the repo> --out <file> --jobs 2",
+ "ids": "a change's id in the generator's `list` output is its module and its `n`, three digits, joined by a hyphen",
+ "measured_on": {
+  "agentdojo": "0.1.35",
+  "base": "the public repository at 6ec71c8",
+  "date": "2026-12-07",
+  "head": "this version",
+  "python": "3.14"
+ },
+ "method": "the generator copies the tree to a directory outside it and plants one change at a time; per change the test files that import the module run first, the whole suite only when those pass. A planted change (metrics, n = 4: `n <= 0` to `n > 0`) failed a test in the copy, and pierre.* was imported from the copy (its __file__ checked).",
+ "private_count_2026_12_04": {
+  "behaviour_unnoticed_now_held": 103,
+  "changes": 413,
+  "cosmetic": 1,
+  "equivalent": 10,
+  "noticed_on_base": 299,
+  "unnoticed_on_base": 114,
+  "where": "measured on 4 Dec 2026 over all six modules in the private source repository; not reproducible here because canary.py differs"
+ },
+ "scope": "five of the six measuring modules. The sixth, pierre/agent/canary.py, is an older version in this repository than the one measured on 4 Dec 2026, so its changes are not run here. The five are byte-identical to the 4 Dec versions, so `list` gives the same changes and ids.",
+ "totals": {
+  "changes": 270,
+  "noticed_on_base": 193,
+  "noticed_on_head": 267
+ },
+ "unnoticed_on_head_classes": "class and reason of each change still unnoticed are the hand judgement of the 4 Dec measurement, carried over by id",
+ "what": "one-line changes to five measuring modules, each run against the tests of the previous public version (base) and of this one (head); which a test noticed"
+}

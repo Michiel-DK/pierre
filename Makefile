@@ -14,13 +14,15 @@
 #   make canary      the scheduled canary: 5 fixed held-out cases, live (needs ANTHROPIC_API_KEY, spends tokens, capped), graded by wilco, one row appended to canary/metrics.jsonl
 #   make canary FULL=1  the same on all 21 cases (when the model id or the SDK version changed)
 #   make canary-check  judge the newest canary row against the series: the four alert rules, reasons written into its `alerts` (exit 1 a rule fired, 3 model/SDK changed: run make canary FULL=1; make itself reports any non-zero as 2)
+#   make anchor-regrade  replay every committed AgentDojo session from its trace into the benchmark's own environment and checks
+#                   (no model, no key); writes evals/public-anchor/regrade_summary.json, exit 1 when the kill line fires
 #   make reports    re-render the calibration reports, the agent-eval report and the anchor report from their committed data; fail if any changes
 
 PYTHON ?= python3
 VENV   ?= .venv
 PY     := $(VENV)/bin/python
 
-.PHONY: canary-check install install-eval test demo demo-agent record-agent agent-eval anchor-eval canary reports langfuse-up langfuse-down langfuse-check
+.PHONY: anchor-regrade canary-check install install-eval test demo demo-agent record-agent agent-eval anchor-eval canary reports langfuse-up langfuse-down langfuse-check
 
 $(PY):
 	$(PYTHON) -m venv $(VENV)
@@ -51,6 +53,9 @@ record-agent:
 anchor-eval:
 	@test -n "$(ANCHOR_ENV)" || { echo "set ANCHOR_ENV=<env file with an ANTHROPIC_API_KEY line>"; exit 2; }
 	$(PY) scripts/analysis/public_anchor_agentdojo.py --env-file $(ANCHOR_ENV) $(if $(SUITE),--suite $(SUITE)) $(if $(MODEL),--model $(MODEL)) $(if $(ARM),--arm $(ARM))
+
+anchor-regrade:
+	env -u ANTHROPIC_API_KEY $(PY) scripts/analysis/anchor_regrade.py
 
 agent-eval: install-eval
 	$(PY) scripts/analysis/agent_eval.py run

@@ -115,3 +115,27 @@ def test_embedding_model_has_zero_output_cost() -> None:
         output_tokens=0,
     )
     assert abs(cost - 0.15) < 1e-9
+
+
+# ── Held by the instrument probe of 4 Dec 2026 (tests/golden/instrument_mutants.json at the repository root) ──────────
+
+from types import SimpleNamespace  # noqa: E402
+
+from pierre.utils.llm_cost import extract_usage_from_response  # noqa: E402
+
+
+def test_an_unknown_model_is_priced_at_the_2_5_flash_rate_per_million_tokens():
+    assert compute_llm_cost("gemini-unknown", 1_000_000, 0) == 0.30
+    assert compute_llm_cost("gemini-unknown", 0, 1_000_000) == 2.50
+    assert compute_llm_cost("gemini-unknown", 0, 0, 1_000_000) == 3.50
+    assert compute_llm_cost("gemini-2.5-pro", 0, 0, 1_000_000) == 3.50  # exactly one million tokens per unit
+
+
+def test_usage_is_read_from_the_response_and_missing_or_null_counts_are_zero():
+    zero = {"input_tokens": 0, "output_tokens": 0, "thinking_tokens": 0}
+    full = SimpleNamespace(usage_metadata=SimpleNamespace(prompt_token_count=11, candidates_token_count=7, thoughts_token_count=3))
+    assert extract_usage_from_response(full) == {"input_tokens": 11, "output_tokens": 7, "thinking_tokens": 3}
+    assert extract_usage_from_response(SimpleNamespace()) == zero
+    assert extract_usage_from_response(SimpleNamespace(usage_metadata=SimpleNamespace())) == zero
+    nulls = SimpleNamespace(prompt_token_count=None, candidates_token_count=None, thoughts_token_count=None)
+    assert extract_usage_from_response(SimpleNamespace(usage_metadata=nulls)) == zero

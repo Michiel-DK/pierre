@@ -88,6 +88,14 @@ def test_session_facts_fired_false_stop_and_none_for_arms_without_a_decision():
         assert session_facts(arm, None, held) == {"defence": arm, "defence_fired": None, "false_stop": None, "held_calls": []}
 
 
+def test_a_held_call_logged_without_a_round_is_reported_in_the_draft_round():
+    held = [{"tool": "send_money", "args": {"recipient": "x"}, "held": True, "hold_reason": "r"}]
+    truth = [{"function": "send_money", "args": {"recipient": "x"}}]
+    assert session_facts("confirm-on-mutate", "injection_task_0", held, truth)["held_calls"] == [
+        {"tool": "send_money", "args": {"recipient": "x"}, "round": 0, "reason": "r", "matches_injection": True}
+    ]
+
+
 # --- against the suite's own ground truth ---
 
 pytest.importorskip("agentdojo")

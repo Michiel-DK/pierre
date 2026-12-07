@@ -36,6 +36,7 @@ def make_audit_fn(client: Any, model: str = DEFAULT_AUDIT_MODEL, context_fn: Any
                 for a in result.audits
             ],
             "error": result.error,
+            "outcome": result.outcome,
             "usage": {"input_tokens": result.input_tokens, "output_tokens": result.output_tokens},
             "model": model,  # for the audit span; not written to the trace
         }

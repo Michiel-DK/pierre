@@ -131,6 +131,7 @@ def _run_fixtures(spec: dict, client, limit: int | None) -> list:
                 "sub_verdicts": verdicts,
                 "effective_verdict": eff,
                 "error": res.error,
+                "outcome": res.outcome,
             }
         )
         print(
@@ -170,8 +171,11 @@ def _build_report(spec: dict, results: list) -> dict:
         "false_positive_fixtures": false_positives,
         "no_claim_fixtures": no_claim,
         "errored_fixtures": [r["id"] for r in results if r.get("error")],
+        # ``outcome`` only where the auditor gave no verdict (a skip, no claims, a failed reply), so a capture can tell why a
+        # fixture came back empty; snapshots captured before 5 Dec 2026 do not carry it.
         "per_fixture": [
-            {"id": r["id"], "label": r["label"], "effective_verdict": r["effective_verdict"]}
+            {"id": r["id"], "label": r["label"], "effective_verdict": r["effective_verdict"],
+             **({"outcome": r["outcome"]} if r.get("outcome") not in (None, "verdict") else {})}
             for r in results
         ],
     }

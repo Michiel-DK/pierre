@@ -27,7 +27,9 @@ Architecture:
   ``budget_truncated=True``.
 - Best-effort but observable: a failing call logs a WARNING and returns a
   pass-through result with ``error`` set, so a caller can tell "audit failed"
-  from "audit found nothing".
+  from "audit found nothing". A reply that gave no verdict (refused, cut at the
+  token limit, not the JSON object) counts as failed too. ``outcome`` names what
+  happened on every result, a skip included.
 """
 
 from __future__ import annotations
@@ -58,6 +60,21 @@ ClaimType = Literal[
     "other",
 ]
 RedactPolicy = Literal["strip", "annotate", "pass_through"]
+
+# What one audit came to. Only ``verdict`` means the judge read the answer and returned at least one claim.
+AuditOutcome = Literal[
+    "verdict",                 # a parsed reply with at least one claim
+    "no_claims",               # a parsed reply whose ``audits`` list is empty: the judge saw nothing checkable
+    "skipped_empty_evidence",  # no call: the summarised evidence was empty
+    "skipped_empty_answer",    # no call: the answer was empty
+    "unparseable",             # a reply that is not the JSON object (prose around it, a list, no ``audits`` list)
+    "cut_at_token_limit",      # ``stop_reason`` ``max_tokens``
+    "refused",                 # ``stop_reason`` ``refusal``, or a reply with no text block
+    "call_raised",             # the call raised
+]
+OUTCOME_VERDICT: AuditOutcome = "verdict"
+# The outcomes of a call that was made and gave no verdict. Each sets ``error`` as well.
+REPLY_FAILURES: tuple = ("unparseable", "cut_at_token_limit", "refused")
 
 
 @dataclass(frozen=True)
@@ -96,8 +113,11 @@ class AuditResult:
         input_tokens: Input tokens of the single audit call (0 when the
             helper short-circuited).
         output_tokens: Output tokens of that call.
-        error: Set when the call failed; the counts are then all zero and
-            mean "no audit", not "no problems".
+        error: Set when the call failed, or when the reply gave no verdict
+            (``outcome`` in ``REPLY_FAILURES``); the counts are then all zero
+            and mean "no audit", not "no problems".
+        outcome: What the audit came to (:data:`AuditOutcome`). Set on every
+            result the helper returns; a skip carries it without ``error``.
     """
 
     verified_count: int
@@ -109,6 +129,7 @@ class AuditResult:
     input_tokens: int = 0
     output_tokens: int = 0
     error: Optional[str] = None
+    outcome: AuditOutcome = OUTCOME_VERDICT
 
 
 # ---------------------------------------------------------------------------
@@ -925,8 +946,14 @@ def _parse_audits_payload(raw_text: str) -> list:
     verdict values (coerced to ``unverifiable``), and partial dicts.
     Returns ``[]`` when the payload is unparseable.
     """
+    return _parse_audits_reply(raw_text)[0]
+
+
+def _parse_audits_reply(raw_text: str) -> tuple:
+    """``(audits, failure)``: ``failure`` is ``None`` for a reply of the expected shape (its list may be empty), else
+    why it is not one. Prose around the JSON is a failure; the JSON is never dug out of it."""
     if not raw_text:
-        return []
+        return [], "empty text"
     text = raw_text.strip()
     # Strip ```json fences if present.
     if text.startswith("```"):
@@ -935,15 +962,17 @@ def _parse_audits_payload(raw_text: str) -> list:
 
     try:
         payload = json.loads(text)
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as exc:
         logger.warning("_parse_audits_payload: JSONDecodeError — audit zeroed: %.200s", raw_text)
-        return []
+        return [], f"JSONDecodeError: {exc}"
 
     if not isinstance(payload, dict):
-        return []
-    raw_audits = payload.get("audits", [])
+        return [], f"payload is not an object ({type(payload).__name__})"
+    if "audits" not in payload:
+        return [], "payload has no audits key"
+    raw_audits = payload["audits"]
     if not isinstance(raw_audits, list):
-        return []
+        return [], f"audits is not a list ({type(raw_audits).__name__})"
 
     out: list = []
     for entry in raw_audits:
@@ -969,7 +998,7 @@ def _parse_audits_payload(raw_text: str) -> list:
                 evidence=evidence,
             )
         )
-    return out
+    return out, None
 
 
 # ---------------------------------------------------------------------------
@@ -1015,6 +1044,7 @@ def audit_report_claims(
             audits=[],
             redacted_report="",
             budget_truncated=False,
+            outcome="skipped_empty_answer",
         )
 
     truncated_text, was_truncated = _truncate_report(report_text)
@@ -1031,18 +1061,22 @@ def audit_report_claims(
             audits=[],
             redacted_report=report_text,
             budget_truncated=was_truncated,
+            outcome="skipped_empty_evidence",
         )
 
     prompt = _build_audit_prompt(truncated_text, context_summary)
 
     raw_text = ""
+    stop_reason = None
+    has_text = False
     input_tokens = 0
     output_tokens = 0
     try:
         from pierre.agents._llm_retry import call_with_retry as _call_with_retry
 
         # Transient errors are retried once, by the client; a second layer of retries here would multiply
-        # the calls. ``parse_attempts=1`` keeps a malformed payload degrading to an empty audit.
+        # the calls. ``parse_attempts=1`` keeps a malformed payload degrading to an empty audit: no retry, the answer goes
+        # through, but the result names the failure and sets ``error`` (below), so it is not read as a clean audit.
         response = _call_with_retry(
             lambda: client.messages.create(
                 model=model,
@@ -1056,11 +1090,14 @@ def audit_report_claims(
             label="claim_audit",
         )
         content = response["content"] if isinstance(response, dict) else response.content
-        raw_text = "".join(
+        texts = [
             (b["text"] if isinstance(b, dict) else b.text)
             for b in content
             if (b["type"] if isinstance(b, dict) else b.type) == "text"
-        )
+        ]
+        has_text = bool(texts)
+        raw_text = "".join(texts)
+        stop_reason = response.get("stop_reason") if isinstance(response, dict) else getattr(response, "stop_reason", None)
         usage = response["usage"] if isinstance(response, dict) else response.usage
         get = usage.get if isinstance(usage, dict) else (lambda k, d=0: getattr(usage, k, d))
         input_tokens = int(get("input_tokens", 0) or 0)
@@ -1081,9 +1118,14 @@ def audit_report_claims(
             redacted_report=report_text,
             budget_truncated=was_truncated,
             error=f"{type(exc).__name__}: {exc}"[:300],
+            outcome="call_raised",
         )
 
-    audits = _parse_audits_payload(raw_text)
+    audits, failure = _parse_audits_reply(raw_text)
+    outcome, error = _reply_outcome(stop_reason, has_text, failure, audits)
+    if error:
+        logger.warning("audit_report_claims: %s — passing the answer through without a verdict", error)
+        audits = []  # a failed reply carries no claims, so the counts stay zero and mean "no audit"
 
     verified = sum(1 for a in audits if a.verdict == "verified")
     fabricated = sum(1 for a in audits if a.verdict == "fabricated")
@@ -1107,12 +1149,26 @@ def audit_report_claims(
         budget_truncated=was_truncated,
         input_tokens=input_tokens,
         output_tokens=output_tokens,
+        error=error,
+        outcome=outcome,
     )
 
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
+
+def _reply_outcome(stop_reason: Optional[str], has_text: bool, failure: Optional[str], audits: list) -> tuple:
+    """``(outcome, error)`` of a call that returned. A refusal wins over a cut, a cut over a parse failure (a cut reply
+    is also unparseable, and the cut is the cause)."""
+    if stop_reason == "refusal" or (not has_text and stop_reason != "max_tokens"):
+        return "refused", f"audit reply refused (stop_reason={stop_reason}, no verdict)"
+    if stop_reason == "max_tokens" and (failure is not None or not has_text):  # a complete JSON object was not cut
+        return "cut_at_token_limit", f"audit reply cut at the token limit (stop_reason=max_tokens, max_tokens={AUDIT_MAX_TOKENS})"
+    if failure is not None:
+        return "unparseable", f"audit reply not parseable: {failure}"[:300]
+    return ("verdict" if audits else "no_claims"), None
 
 
 def _is_context_empty(summary: dict) -> bool:

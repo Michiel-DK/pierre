@@ -144,3 +144,16 @@ def test_the_derivation_script_reads_the_committed_traces_and_is_repeatable():
     assert out["prices_as_of"] == "2026-11-16" and out["turns"] == 108
     assert set(out["by_agent_model"]) == {"claude-opus-5-5", "claude-sonnet-5-5"}
     assert out["total_usd"] == pytest.approx(sum(v["agent_usd"] + v["auditor_usd"] for v in out["by_agent_model"].values()), abs=1e-4)
+
+
+def test_a_one_hour_only_cache_write_is_not_priced_again_at_the_five_minute_rate():
+    # The SDK gives the split and the total together; with only the 1 hour part non-zero, the total is not a 5 minute write.
+    usage = {"cache_creation_input_tokens": MTOK, "cache_creation": {"ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": MTOK}}
+    assert cost.usage_cost("claude-opus-5-5", usage) == pytest.approx(8)
+
+
+def test_turn_cost_dollars_are_rounded_to_six_decimals():
+    turn = TurnResult(model="claude-sonnet-5-5", usage=[{"input_tokens": 1, "cache_read_input_tokens": 3}],
+                      auditor_usage=[{"cache_read_input_tokens": 7}], auditor_model="claude-opus-5-5")
+    c = cost.turn_cost(turn)  # unrounded: agent 0.0000023, auditor 0.0000014, total 0.0000037
+    assert (c["agent_usd"], c["auditor_usd"], c["total_usd"]) == (0.000002, 0.000001, 0.000004)

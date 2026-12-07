@@ -19,7 +19,8 @@ MAX_REPAIR_ROUNDS = 2
 REPAIR_ITERATIONS = 4
 
 # audit_fn(answer, tool_calls, tool_results) -> {"verified": n, "fabricated": n, "unverifiable": n,
-#   "claims": [{"claim_text", "claim_type", "verdict", "evidence"}], "error": str | None, "usage": {...}}
+#   "claims": [{"claim_text", "claim_type", "verdict", "evidence"}], "error": str | None, "outcome": str, "usage": {...}}
+# ``outcome`` (``_claim_auditor.AuditOutcome``) names what the audit came to; a reply that gave no verdict also sets ``error``.
 AuditFn = Callable[[str, List[Dict[str, Any]], List[Any]], Dict[str, Any]]
 
 
@@ -85,6 +86,8 @@ class AgentSession:
                 turn.auditor_latency_ms.append(obs.elapsed_ms(start))
             sp.update({"gen_ai.request.model": audit.get("model"), **obs.usage_attributes(audit.get("usage") or {})})
             sp.update(obs.audit_attributes(audit))
+            if audit.get("outcome") not in (None, "verdict"):
+                sp.update({"pierre.audit.outcome": audit["outcome"]})
             if audit.get("error"):
                 sp.error("audit_error")
         if audit.get("usage"):
@@ -185,4 +188,7 @@ def _public(audit: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
     keep = {k: audit[k] for k in ("verified", "fabricated", "unverifiable", "claims") if k in audit}
     if audit.get("error"):
         keep["error"] = audit["error"]
+    # Only an audit that did not end in a verdict says so: a normal round, and so every recorded trace, stays byte-identical.
+    if audit.get("outcome") not in (None, "verdict"):
+        keep["outcome"] = audit["outcome"]
     return keep

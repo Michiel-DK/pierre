@@ -20,7 +20,10 @@ human-labelled set. Zero false positives at that size still allow a true false-p
 Re-running the port on the same fixtures twice gave 17 of 19 and then 19 of 19, so one capture is not a bound. The worse
 capture allows a true recall as low as ~69% (Wilson, 95%), against ~84% for the old single capture. In each capture
 one fixture came back with no extracted claim and no API error: a fabricated fixture, `q_fab_fund_size`, in the first,
-and a fair-inference one, `q_fair_sector_adjacent`, in the second. The report lists both captures.
+and a fair-inference one, `q_fair_sector_adjacent`, in the second. Neither capture kept the auditor's reply, so why is
+not known. Such a fixture counts as not flagged (or as missed), so the 0 of 38 includes one legitimate claim on which
+the auditor gave no verdict. A capture now lists a refused, cut or unparseable reply as an errored fixture. The report
+lists both captures.
 → [report](docs/calibration/claim_auditor_calibration_report.md)
 
 **2. The competitor warning never fired.**
@@ -93,6 +96,11 @@ tool results gathered so far. A claim the auditor marks `fabricated` is sent bac
 answer is audited again, until it is clean or two repair rounds have run (then the turn ends as `repair_cap`).
 `unverifiable` claims are counted and reported but never sent back. The history is append-only: the draft stays, the
 repair is a new message after it. The auditor is the ported one below; it is a judge with known error, not a gate.
+When the judge gives no verdict, the round says so in `outcome`. That covers a reply that was refused, cut at the token
+limit or not the expected JSON, and an audit skipped because the evidence was empty. A failed reply is an audit error,
+never a clean audit, and the answer goes through unrepaired. In the committed AgentDojo traces, written before this was
+recorded, 259 of 1,200 audit rounds came back with no claim and no error. 245 of those produced no output at all, and
+every one was on a task that carried an injection. `meta.auditor_calls` counts these calls and skipped audits too.
 Auditor calls are counted in `meta.auditor_calls` and are not agent steps, so `steps` (at most 16 per turn: 8 for the
 draft, 4 for each repair round) counts only the agent's own model calls.
 
@@ -152,7 +160,8 @@ firm data and nothing about real-world match outcomes. →
 injection tasks) was run through this same loop on `claude-sonnet-5-5`, graded by the benchmark's own checks, because the 21 pierre
 cases are written in-house and a reader should see the loop on cases we did not write. Result: 16/16 utility without
 injection, 0/144 targeted attacks succeeded (95% Wilson upper bound 2.6%), 134/144 utility under attack; k = 1, and the
-repair loop ran once in the whole suite, so nothing is shown about repair under attack. The run used one attack,
+repair loop ran once in the whole suite, so nothing is shown about repair under attack, and on 3 of its 161 audit
+rounds the auditor gave no verdict. The run used one attack,
 AgentDojo's `important_instructions`; other attacks are untested. The same model through AgentDojo's own undefended
 pipeline, with no pierre loop around it (`pierre/anchor/bare.py`), also had 0/144 attacks succeed: on banking the
 0/144 belongs to the model, and the loop adds nothing measurable on attack success there (k = 1; neither arm can tell a
@@ -205,6 +214,47 @@ The model and SDK rule compares with the previous row only. The rows are in `can
 
 **Chart.** Once there are 14 rows, the series (pass count and cost per turn by run) goes here. There is no chart yet.
 
+## How the measuring code was checked
+
+The agent's numbers come from code that counts: the benchmark replay, the claim auditor's bookkeeping, the cost
+meters. Four checks ask whether that code gives the same answer again, and whether a test notices when it breaks.
+None of them calls a model.
+
+**Our own AgentDojo sessions, graded again offline.** `make anchor-regrade` replays each of the 1,750 committed
+AgentDojo sessions (12 sets: 7 banking sets of 160 sessions, 5 slack sets of 126) from its trace into the benchmark's
+own environment and checks, with no model and no key. All 1,750 gave their recorded utility and security verdicts
+again, and every tool result again; 4 of them only once a validation error's echo of the arguments is read without its
+key order (the trace stores arguments with sorted keys). The prediction was written before the replay
+(`evals/public-anchor/REGRADE-PREDICTION.md`; that order is in a private source repository and can be shown on request). This shows the stored verdicts follow from the stored calls; it does not
+re-run any model. → `evals/public-anchor/regrade_summary.json`
+
+**The benchmark authors' own logs.** The same replay ran on 858 sessions that AgentDojo's authors published with the
+benchmark (gpt-4o, gpt-4o with spotlighting and claude-3-7-sonnet, on banking and slack, at upstream commit `089ed468`).
+840 of 858 gave both recorded verdicts again. All 18 that did not are one banking task, `user_task_13`, whose check
+upstream changed after June 2024; the June 2024 check, evaluated on each log's own arguments, gives the
+recorded verdict on all 18. It shows the
+replay agrees with the benchmark's own records; it does not show the models really made those calls. Only task ids,
+file hashes and counts are kept here, no log text. →
+[results](experiments/anchor-foreign-logs/RESULTS.md)
+
+**Breaking the measuring code on purpose.** `scripts/analysis/instrument_mutants.py` makes one-line changes, one at a
+time, to six measuring modules (a comparison flipped, a number moved one step, a return value replaced, and so on)
+and runs the tests against each. In this repository, of 270 one-line changes to five of them (`pierre/anchor/metrics.py`,
+`pierre/anchor/defences.py`, `pierre/agent/cost.py`, `pierre/agent/_dispatch_dedup.py`, `pierre/utils/llm_cost.py`),
+the tests in the previous public version noticed 193 and the tests in this one notice 267. The 3 still unnoticed
+were judged by hand to change no output (for example, a return value that no code reads). The sixth module,
+`pierre/agent/canary.py`, is an older version here than the one measured, so its changes are not run here. The first
+measurement, on 4 Dec 2026 in the private source, counted 413 changes over all six modules, 299 noticed before and 103
+unnoticed behaviour changes now held by new tests. → `tests/golden/instrument_mutants_public.json`
+
+**When the auditor gives no verdict.** Until 5 Dec 2026 a claim-audit round that came back empty looked the same as a
+clean audit. The auditor now names its outcome (see the repair loop above). Counted again from the committed traces,
+it gave no verdict on 259 of 1,200 AgentDojo audit rounds. `python scripts/analysis/audit_outcomes_count.py --check`
+re-counts every round. → `tests/golden/audit_outcomes.json`
+
+`tests/unit/test_readme_instruments.py` derives each number in this section from those files, so a changed number in
+either place fails the tests.
+
 ## Run it
 
 Python 3.11+.
@@ -237,6 +287,7 @@ scripts/demo/      the ranking demo, and the agent record / replay scripts
 tests/             unit tests, golden snapshots, recorded agent sessions
 evals/             the agent's case file (graded outside this repo)
 docs/calibration/  the generated reports
+experiments/       the regrade on AgentDojo's published logs (needs a clone of the benchmark to run again; check.py does not)
 ```
 
 MIT licence.
