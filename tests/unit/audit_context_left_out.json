@@ -1,0 +1,113 @@
+{
+ "about": "Fields a tool result shows the agent that the claim auditor's evidence does not carry. Checked by tests/unit/test_audit_context_coverage.py. reason: identifier (a slug, an id, a url: not read as a claim) or fact (something an answer can state).",
+ "fields": {
+  "add_to_shortlist.shortlist_id": {
+   "reason": "identifier",
+   "why": "row id of the shortlist entry; the message names the firm"
+  },
+  "check_raise_fit.count": {
+   "reason": "fact",
+   "why": "how many firms matched; the matches are listed, the number itself is not"
+  },
+  "check_raise_fit.matches[].firm_id": {
+   "reason": "identifier",
+   "why": "firm slug; profiles are keyed by it but its value is not sent"
+  },
+  "check_raise_fit.matches[].similarity": {
+   "reason": "fact",
+   "why": "lexical match score of the firm to the sector query"
+  },
+  "compare_firms.dimension": {
+   "reason": "identifier",
+   "why": "the agent's own argument echoed back"
+  },
+  "compare_firms.firms[].firm_id": {
+   "reason": "identifier",
+   "why": "firm slug"
+  },
+  "create_saved_list.firm_slugs[]": {
+   "reason": "fact",
+   "why": "which firms the saved list holds; the message carries only how many"
+  },
+  "create_saved_list.list_id": {
+   "reason": "identifier",
+   "why": "row id of the saved list"
+  },
+  "create_saved_list.name": {
+   "reason": "fact",
+   "why": "the list's name; it is inside the carried message text, not sent as its own value"
+  },
+  "filter_portfolio_by_year.as_of": {
+   "reason": "fact",
+   "why": "the demo clock the year is read against (a date)"
+  },
+  "filter_portfolio_by_year.companies[].company_url": {
+   "reason": "identifier",
+   "why": "company website url"
+  },
+  "filter_portfolio_by_year.companies[].firm_slug": {
+   "reason": "identifier",
+   "why": "firm slug; the firm name is carried"
+  },
+  "filter_portfolio_by_year.count": {
+   "reason": "fact",
+   "why": "how many companies the year has; with no companies nothing says which year was asked"
+  },
+  "filter_portfolio_by_year.note": {
+   "reason": "fact",
+   "why": "how the filter works (by the investment_date field)"
+  },
+  "filter_portfolio_by_year.year": {
+   "reason": "fact",
+   "why": "the year asked; an empty year leaves no trace in the evidence"
+  },
+  "find_recent_investments.articles[].firm_slug": {
+   "reason": "identifier",
+   "why": "firm slug; the firm name is carried"
+  },
+  "find_recent_investments.as_of": {
+   "reason": "fact",
+   "why": "the end of the news window (a date)"
+  },
+  "find_recent_investments.count": {
+   "reason": "fact",
+   "why": "how many announcements; more than 10 are cut by the auditor's summary"
+  },
+  "get_portfolio_stats.scope": {
+   "reason": "fact",
+   "why": "'full database' or 'selected firms'; the evidence names the scope from the arguments instead"
+  },
+  "list_shortlist.shortlist[].added_at": {
+   "reason": "fact",
+   "why": "when the firm was added (a timestamp)"
+  },
+  "list_shortlist.shortlist[].firm_status": {
+   "reason": "fact",
+   "why": "the firm's status on the shortlist ('active')"
+  },
+  "list_shortlist.shortlist[].id": {
+   "reason": "identifier",
+   "why": "row id of the shortlist entry"
+  },
+  "list_shortlist.total": {
+   "reason": "fact",
+   "why": "how many firms are on the shortlist"
+  },
+  "lookup_firm.category": {
+   "reason": "fact",
+   "why": "the firm's category (Venture Capital, Accelerator, Family Office)"
+  },
+  "lookup_firm.firm_id": {
+   "reason": "identifier",
+   "why": "firm slug"
+  },
+  "search_portfolio.companies[].company_url": {
+   "reason": "identifier",
+   "why": "company website url"
+  },
+  "search_portfolio.count": {
+   "reason": "fact",
+   "why": "how many companies matched; the evidence lists every company, not the number"
+  }
+ }
+}

@@ -6,8 +6,9 @@ from typing import Any, Dict, List
 
 # Every firm fact a tool result shows the agent, so a true claim about it has evidence. other_matches (lookup_firm): the
 # other firms the name matched. geographies and the fund-size keys (compare_firms). Empty values are dropped, as before.
-# Not here yet: lookup_firm's category and list_shortlist's firm_status. Adding them changes the recorded auditor requests,
-# and the recordings can only be made again with live calls.
+# Not here yet: the fields on tests/unit/audit_context_left_out.json (lookup_firm's category, list_shortlist's firm_status,
+# and more). Adding one that a recorded session returns changes the recorded auditor requests, and the recordings can only
+# be made again with live calls. A not-found lookup and search_portfolio's similarity are here: no recorded session has them.
 _PROFILE_KEYS = (
     "firm_name", "hq", "stages", "focus_areas", "description", "portfolio_count", "fit_note", "other_matches",
     "geographies", "latest_fund_size", "latest_fund_date", "fund_size_label", "fund_size_source",
@@ -31,10 +32,11 @@ def _profile(source: Dict[str, Any]) -> Dict[str, Any]:
 def _company(row: Dict[str, Any]) -> Dict[str, Any]:
     firm = row.get("vc_firm") or row.get("firm_name") or ""
     year = row.get("investment_date") or ""
+    score = f"; similarity {row['similarity']}" if row.get("similarity") is not None else ""  # search_portfolio only
     return {
         "name": row.get("company_name"),
         "sector": row.get("sector"),
-        "description": f"[{firm}, {year}] {row.get('description') or ''}",
+        "description": f"[{firm}, {year}{score}] {row.get('description') or ''}",
     }
 
 
@@ -59,6 +61,8 @@ def audit_context_from_turn(tool_calls: List[Dict[str, Any]], tool_results: List
             continue
         if tool == "lookup_firm" and result.get("found"):
             add_profile(result)
+        elif tool == "lookup_firm" and result.get("found") is False:  # the lookup's own answer that no firm matched
+            errors.append(f"{tool}({json.dumps(args, sort_keys=True)}): {result.get('message')}")
         elif tool == "compare_firms":
             for firm in result.get("firms", []):
                 add_profile(firm)

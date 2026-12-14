@@ -19,6 +19,9 @@ REGRADE = "evals/public-anchor/regrade_summary.json"
 FOREIGN = "experiments/anchor-foreign-logs"
 MUTANTS = "tests/golden/instrument_mutants_public.json"
 AUDITS = "tests/golden/audit_outcomes.json"
+GAPS = "tests/golden/audit_context_gaps.json"
+GAPS_CANARY = "canary/audit_context_gaps.md"
+LEFT_OUT = "tests/unit/audit_context_left_out.json"
 
 
 def _js(rel: str):
@@ -160,12 +163,59 @@ def auditor_calibration():
     return "the 0 of 38 includes one legitimate claim on which the auditor gave no verdict"
 
 
+# --- where the auditor's "made up" flags came from ----------------------------------------------------------------
+
+def _flags():
+    """The fabricated flags: the hand-read eval golden plus the canary table's rows (the table is pinned to a fresh
+    render by test_audit_context_gaps). Each as (traced, other_matches, still_left_out)."""
+    rows = [(v["about_left_out_value"], "other_matches" in (v["note"] or ""), v["gap_kind"] == "left out")
+            for v in _js(GAPS)["verdicts"] if v["verdict"] == "fabricated"]
+    for line in (ROOT / GAPS_CANARY).read_text(encoding="utf-8").splitlines():
+        if line.startswith("| fabricated |"):
+            code = line.split("|")[5]
+            rows.append((code.strip().startswith("yes:"), "other_matches" in code, "(left out)" in code
+                         and "`create_saved_list.firm_slugs[]` (left out)" in code))
+    return rows
+
+
+def gaps_total():
+    rows = _flags()
+    return (f"the claim auditor marked {len(rows)} claims `fabricated`. {sum(r[0] for r in rows)} of the {len(rows)} are "
+            f"about a value a tool had shown the agent")
+
+
+def gaps_split():
+    rows = [r for r in _flags() if r[0]]
+    other, left = sum(r[1] for r in rows), sum(r[2] for r in rows)
+    assert other + left == len(rows)
+    assert "create_saved_list.firm_slugs[]" in _js(LEFT_OUT)["fields"]
+    return (f"{other} of those {len(rows)} are the other matches of a firm-name lookup, which the evidence carries since "
+            f"19 Nov 2026; the other {left} are the members of a saved list, which the evidence in this repository still "
+            f"leaves out")
+
+
+def gaps_catch():
+    return f"The {sum(not r[0] for r in _flags())} left is a real catch"
+
+
+def gaps_left_out_list():
+    f = _js(LEFT_OUT)["fields"]
+    c = Counter(v["reason"] for v in f.values())
+    assert set(c) == {"fact", "identifier"}
+    return f"({len(f)} fields: {c['fact']} facts an answer can state, {c['identifier']} slugs, ids and urls)"
+
+
+def gaps_not_reaudited():
+    return f"the {len(_flags())} flags above were not audited again since"
+
+
 PHRASES = [
     (REGRADE, regrade_sets), (REGRADE, regrade_all_again), (REGRADE, regrade_arg_order),
     (FOREIGN, foreign_sessions), (FOREIGN, foreign_verdicts_again), (FOREIGN, foreign_one_task), (FOREIGN, foreign_commit),
     (MUTANTS, mutants_counts), (MUTANTS, mutants_base), (MUTANTS, mutants_head), (MUTANTS, mutants_left),
     (MUTANTS, mutants_private),
     (AUDITS, auditor_section), (AUDITS, auditor_repair_loop), (AUDITS, auditor_anchor), (AUDITS, auditor_calibration),
+    (GAPS, gaps_total), (GAPS, gaps_split), (GAPS, gaps_catch), (LEFT_OUT, gaps_left_out_list), (GAPS, gaps_not_reaudited),
 ]
 
 

@@ -217,7 +217,7 @@ The model and SDK rule compares with the previous row only. The rows are in `can
 ## How the measuring code was checked
 
 The agent's numbers come from code that counts: the benchmark replay, the claim auditor's bookkeeping, the cost
-meters. Four checks ask whether that code gives the same answer again, and whether a test notices when it breaks.
+meters. Five checks ask whether that code gives the same answer again, and whether a test notices when it breaks.
 None of them calls a model.
 
 **Our own AgentDojo sessions, graded again offline.** `make anchor-regrade` replays each of the 1,750 committed
@@ -251,6 +251,19 @@ unnoticed behaviour changes now held by new tests. → `tests/golden/instrument_
 clean audit. The auditor now names its outcome (see the repair loop above). Counted again from the committed traces,
 it gave no verdict on 259 of 1,200 AgentDojo audit rounds. `python scripts/analysis/audit_outcomes_count.py --check`
 re-counts every round. → `tests/golden/audit_outcomes.json`
+
+**Where the auditor's "made up" flags came from.** In the committed eval and canary traces the claim auditor marked
+10 claims `fabricated`. 9 of the 10 are about a value a tool had shown the agent and the auditor's evidence left out.
+7 of those 9 are the other matches of a firm-name lookup, which the evidence carries since 19 Nov 2026; the other 2 are
+the members of a saved list, which the evidence in this repository still leaves out. The 1 left is a real catch: an
+answer said seven years where the statistics the agent saw list six. `tests/unit/test_audit_context_coverage.py` calls
+every tool, follows each value it returns into the evidence the auditor is sent, and fails when a field is neither
+carried nor listed in `tests/unit/audit_context_left_out.json` (27 fields: 16 facts an answer can state, 11 slugs, ids
+and urls). In the private source, since 5 Dec 2026, the evidence also carries a saved list's members, a firm's category
+and how many firms a raise-fit check returned, and the 8 demo sessions were recorded again; the 10 flags above were
+not audited again since. `python scripts/analysis/audit_context_gaps.py --check` (eval traces, every verdict read by
+hand) and `--canary --check` (canary traces, decided by code) count them again. →
+`tests/golden/audit_context_gaps.json`, `canary/audit_context_gaps.md`
 
 `tests/unit/test_readme_instruments.py` derives each number in this section from those files, so a changed number in
 either place fails the tests.

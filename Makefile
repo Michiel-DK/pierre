@@ -11,7 +11,7 @@
 #   make langfuse-up     start the local Langfuse dashboard (Docker; credentials generated into a git-ignored env file)
 #   make langfuse-check  replay one committed turn into it (no model call) and compare the readback with the JSONL spans
 #   make langfuse-down   stop it and remove its containers, volumes and env file
-#   make canary      the scheduled canary: 5 fixed held-out cases, live (needs ANTHROPIC_API_KEY, spends tokens, capped), graded by wilco, one row appended to canary/metrics.jsonl
+#   make canary      the scheduled canary: 5 fixed held-out cases, live (needs ANTHROPIC_API_KEY, spends tokens, capped), graded by wilco, one row appended to canary/metrics.jsonl, then canary/audit_context_gaps.md re-rendered from canary/runs (commit both)
 #   make canary FULL=1  the same on all 21 cases (when the model id or the SDK version changed)
 #   make canary-check  judge the newest canary row against the series: the four alert rules, reasons written into its `alerts` (exit 1 a rule fired, 3 model/SDK changed: run make canary FULL=1; make itself reports any non-zero as 2)
 #   make anchor-regrade  replay every committed AgentDojo session from its trace into the benchmark's own environment and checks
@@ -73,6 +73,7 @@ reports:
 
 canary: install-eval
 	$(PY) scripts/analysis/canary.py run $(if $(FULL),--full)
+	$(PY) scripts/analysis/audit_context_gaps.py --canary
 
 canary-check:
 	$(PY) scripts/analysis/canary_check.py

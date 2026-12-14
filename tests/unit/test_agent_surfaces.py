@@ -47,7 +47,7 @@ def test_audit_context_maps_each_tool_result_to_an_auditor_key():
     profile = ctx["firm_profiles"][0]
     assert profile["firm_name"] == "Quillmoor Capital" and profile["hq"] == "London, UK"
     assert profile["cheque_range"] == "EUR 500000-3000000" and profile["portfolio_count"] == 6
-    assert ctx["portfolio_companies"][0]["description"].startswith("[Brask Ventures, 2024] ")
+    assert ctx["portfolio_companies"][0]["description"].startswith("[Brask Ventures, 2024; similarity 1.0] ")
     assert ctx["recent_deals"][0]["company_mentioned"] == "Pellvarin Carbon" and "2026-01-20" in ctx["recent_deals"][0]["title"]
     assert ctx["actions_taken"] == ["Added brask-ventures to shortlist (canonicalised from 'Brask')."]
     assert ctx["tool_errors"] and ctx["tool_errors"][0].startswith("get_portfolio_stats(")
