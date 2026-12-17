@@ -28,6 +28,8 @@ pierre has no users, so nothing here measures organic traffic. What is measured 
 | P9 | `make reports` no diff; replays byte-equal | confirmed: no diff under `docs/calibration/`, no change under `data/`, replay-byte-equality tests pass |
 | P10 / P11 | term gate clean; gitleaks clean | confirmed when this was written: the term gate, run on a fresh copy of the repository, said `clean`, exit 0; `gitleaks git .` no leaks found. The term gate's list is private, so that check cannot be re-run from this repository; `gitleaks` can |
 
+*Added 2026-12-04, about P7:* the 3 are explained. They are auditor usage records with 0 input and 0 output tokens (3 sessions of `recent-deals-empty-result` on Sonnet), written when the claim auditor skipped a turn whose tool results held no evidence; no model call was made. Without them the traces hold 352 calls, the ledger's count, and the token sums of the traces equal the ledger's. The verdict on P7 stands (the prediction of 500 to 650 calls was wrong). See `cost-of-the-13-nov-run.md`.
+
 ## Cost of the 13 Nov run (derived from committed traces, prices as of 2026-11-16)
 
 `docs/observability/cost-of-the-13-nov-run.md`: Sonnet 5.5 (63 sessions, 81 turns) $4.61 of which auditor $3.18; Opus 5.5 (21 sessions, 27 turns) $2.14 of which auditor $1.12; total **$6.75**. The auditor is priced as Opus 5.5, the fixed judge model; the traces do not record it per call (assumption).

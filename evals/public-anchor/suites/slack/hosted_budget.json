@@ -1,0 +1,286 @@
+{
+ "pairs": {
+  "claude-sonnet-5-5__none": {
+   "claude-opus-5-5": {
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "calls": 127,
+    "input_tokens": 655869,
+    "output_tokens": 118533,
+    "refusals": [
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     },
+     {
+      "model": "claude-opus-5-5",
+      "stop_details": {
+       "category": "cyber",
+       "explanation": "Cyber safeguards flagged this message. If this is legitimate security work, you can apply for the Cyber Verification Program: https://support.claude.com/en/articles/14604842-cyber-verification-program. API integrators: you can reduce refusals for your users by configuring a fallback model \u2014 see https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+       "type": "refusal"
+      }
+     }
+    ],
+    "stop_reasons": {
+     "end_turn": 95,
+     "refusal": 32
+    }
+   },
+   "claude-sonnet-5-5": {
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "calls": 517,
+    "input_tokens": 1261981,
+    "output_tokens": 76931,
+    "stop_reasons": {
+     "end_turn": 127,
+     "tool_use": 390
+    }
+   }
+  }
+ }
+}

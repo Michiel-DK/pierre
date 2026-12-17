@@ -184,6 +184,49 @@ def test_a_crashing_model_call_marks_the_chat_and_turn_spans_with_its_error_type
     assert spans["chat"]["status"] == "ERROR"
 
 
+def test_an_audit_call_past_its_deadline_marks_the_audit_and_turn_spans_timeout(spans_file):
+    import time
+
+    from pierre.agent.loop import LoopConfig
+    from pierre.agent.repair import AgentSession
+
+    def hangs(answer, calls, results):
+        time.sleep(1.0)
+        return {"verified": 0, "fabricated": 0, "unverifiable": 0, "claims": []}
+
+    client = FakeClient([message([tool_use("t", "echo", n=1)], "tool_use"), message([text("draft")])])
+    session = AgentSession(client, LoopConfig(system="s", tools=[{"name": "echo"}]), CountingDispatcher({"echo": lambda **kw: kw}),
+                           hangs, audit_timeout_s=0.05)
+    assert session.ask("q").termination == "timeout"
+    spans = {_kind(s): s for s in _spans(spans_file)}
+    assert spans["audit"]["attributes"]["error.type"] == "timeout" and spans["audit"]["status"] == "ERROR"
+    assert spans["invoke_agent"]["attributes"]["pierre.turn.termination"] == "timeout"
+    assert spans["invoke_agent"]["attributes"]["error.type"] == "timeout"
+
+
+def test_the_audit_call_runs_inside_the_audit_span_on_its_deadline_thread(spans_file):
+    import threading
+
+    from pierre.agent.loop import LoopConfig
+    from pierre.agent.repair import AgentSession
+
+    threads = []
+    inner = _audit(["verified"])
+
+    def probed(answer, calls, results):
+        threads.append(threading.current_thread().name)
+        with obs.span("probe", {}):
+            return inner(answer, calls, results)
+
+    client = FakeClient([message([tool_use("t", "echo", n=1)], "tool_use"), message([text("draft")])])
+    session = AgentSession(client, LoopConfig(system="s", tools=[{"name": "echo"}]), CountingDispatcher({"echo": lambda **kw: kw}),
+                           probed, audit_timeout_s=5)
+    session.ask("q")
+    spans = {_kind(s): s for s in _spans(spans_file)}
+    assert threads == ["pierre-deadline"]  # the call ran on the deadline thread
+    assert spans["probe"]["parent_span_id"] == spans["audit"]["span_id"]  # and the span context went with it
+
+
 # ---- the trace format does not change ----------------------------------------------------------------------------
 
 

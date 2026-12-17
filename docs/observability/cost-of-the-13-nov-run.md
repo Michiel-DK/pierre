@@ -12,4 +12,4 @@ pierre has no users: this run was the fixed eval set (21 cases), not organic tra
 | claude-sonnet-5-5 | 63 | 81 | 182 | 85 | 1.43 | 3.18 | 4.61 |
 | **all** | | 108 | | | | | **6.75** |
 
-Model calls counted in the traces: 355. The metered ledger in `run_summary.json` counts 352; the +3 difference is not explained by the files in this repo.
+Usage records counted in the traces: 355. The metered ledger in `run_summary.json` counts 352. The +3 are 3 auditor records with 0 input and 0 output tokens (3 sessions of `recent-deals-empty-result` on claude-sonnet-5-5), not model calls: the session's tool results held no evidence, so the claim auditor skipped the turn without calling the model and still wrote a zero usage record (`_is_context_empty` in `pierre/agents/_claim_auditor.py`). Without them the traces hold 352 calls, and their token sums equal the ledger's: 1,315,233 billed input and 145,605 output tokens. The auditor-call column above counts those 3 records.

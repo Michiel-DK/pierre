@@ -2,7 +2,9 @@
 
     python scripts/analysis/canary_check.py      # or: make canary-check
 
-Writes the reasons into the newest row's `alerts` (replacing what was there, so a re-run is idempotent). Exit code 0: no rule
+Writes the reasons into the newest row's `alerts` (replacing what was there, so a re-run is idempotent). It then prints the
+newest row's failed cases from canary/case_results.jsonl (case, turn, check, first failure text), or "not graded per case
+yet" when that row has no lines; the case lines never change the exit code. Exit code 0: no rule
 fired (or no rows yet); 1: a failure rule fired; 3: only the model / SDK change rule fired, meaning "run `make canary FULL=1`".
 `make` itself reports any non-zero recipe as exit 2; the script's own code is printed on the last line.
 pierre has no users: the series is a scheduled canary, not organic traffic.
@@ -17,12 +19,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from pierre.agent import alerts  # noqa: E402
+from pierre.agent import alerts, canary  # noqa: E402
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--metrics", type=Path, default=ROOT / "canary" / "metrics.jsonl")
+    ap.add_argument("--case-results", type=Path, default=ROOT / "canary" / "case_results.jsonl")
     ap.add_argument("--thresholds", type=Path, default=ROOT / "canary" / "thresholds.json")
     args = ap.parse_args()
 
@@ -43,6 +46,8 @@ def main() -> int:
         print(f"  ALERT: {a}")
     if not res.alerts:
         print("  no rule fired")
+    for line in canary.case_report(canary.read_jsonl(args.case_results), rows[-1]["date"]):
+        print(f"  {line}")
     print(f"exit code {res.exit_code}")
     return res.exit_code
 

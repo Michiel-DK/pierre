@@ -6,11 +6,13 @@ from typing import Any, Dict, List
 
 # Every firm fact a tool result shows the agent, so a true claim about it has evidence. other_matches (lookup_firm): the
 # other firms the name matched. geographies and the fund-size keys (compare_firms). Empty values are dropped, as before.
-# Not here yet: the fields on tests/unit/audit_context_left_out.json (lookup_firm's category, list_shortlist's firm_status,
-# and more). Adding one that a recorded session returns changes the recorded auditor requests, and the recordings can only
+# category (lookup_firm), the members of a saved list (create_saved_list) and how many firms a raise-fit check returned
+# (check_raise_fit.count, also when it is 0) are here since the demo sessions were recorded again (5 Dec 2026).
+# Not here yet: the fields on tests/unit/audit_context_left_out.json (list_shortlist's firm_status, the as_of dates, and
+# more). Adding one that a recorded session returns changes the recorded auditor requests, and the recordings can only
 # be made again with live calls. A not-found lookup and search_portfolio's similarity are here: no recorded session has them.
 _PROFILE_KEYS = (
-    "firm_name", "hq", "stages", "focus_areas", "description", "portfolio_count", "fit_note", "other_matches",
+    "firm_name", "category", "hq", "stages", "focus_areas", "description", "portfolio_count", "fit_note", "other_matches",
     "geographies", "latest_fund_size", "latest_fund_date", "fund_size_label", "fund_size_source",
 )
 
@@ -67,6 +69,11 @@ def audit_context_from_turn(tool_calls: List[Dict[str, Any]], tool_results: List
             for firm in result.get("firms", []):
                 add_profile(firm)
         elif tool == "check_raise_fit":
+            # Keyed by the call's arguments so two checks in one turn stay apart; only the count is sent.
+            profiles[f"raise fit: {json.dumps(args, sort_keys=True)}"] = {
+                "firm_name": "(raise-fit check)",
+                "description": f"The raise-fit check returned {result.get('count', len(result.get('matches', [])))} matching firms.",
+            }
             for firm in result.get("matches", []):
                 add_profile(firm)
         elif tool in ("search_portfolio", "filter_portfolio_by_year"):
@@ -94,6 +101,8 @@ def audit_context_from_turn(tool_calls: List[Dict[str, Any]], tool_results: List
                 add_profile({"firm_id": e["firm_slug"], "firm_name": e.get("firm_name"), "description": e.get("description")})
             entries = [f"{e['firm_slug']} ({'notes: ' + e['notes'] if e.get('notes') else 'no notes'})" for e in result.get("shortlist", [])]
             actions.append("Shortlist now contains (newest first): " + (", ".join(entries) or "nothing"))
+        elif tool == "create_saved_list" and result.get("firm_slugs"):
+            actions.append(f"{result.get('message', '')} Firms: {', '.join(result['firm_slugs'])}")
         elif tool in ("add_to_shortlist", "remove_from_shortlist", "create_saved_list"):
             actions.append(str(result.get("message", "")))
     return {

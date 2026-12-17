@@ -56,6 +56,8 @@ def main() -> int:
     exam, out = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
     if sys.argv[3] == "words":
         return words(exam, out)
+    if sys.argv[3] == "grade" and not (out / "traces").is_dir():
+        raise SystemExit(f"no traces under {out / 'traces'}: run `run` for this folder first, then `grade`.")
     out.mkdir(parents=True, exist_ok=True)
     os.environ.setdefault("PIERRE_BUDGET_LEDGER", str(out / "ledger.json"))
     sys.path.insert(0, str(ROOT / "scripts" / "analysis"))

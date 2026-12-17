@@ -16,6 +16,7 @@ import pytest
 
 from pierre.byodata.rank import NoRankableRows, RankResult, rank_upload
 from pierre.byodata.schema import UserRow
+from tests.unit._no_writes import writes_during as _writes_during
 
 pytest.importorskip("google.genai", reason="rank imports the embedding service lazily")
 
@@ -222,11 +223,26 @@ class TestRankUpload:
         assert result.judged is False
         assert result.judge_degraded is True
 
-    def test_nothing_is_written_to_disk(self):
-        before = set(os.listdir(tempfile.gettempdir()))
-        rank_upload("book.csv", _csv(6), CRITERIA, use_judge=False, embedder=FakeEmbedder())
-        after = set(os.listdir(tempfile.gettempdir()))
-        assert after - before == set()
+    def test_nothing_is_written_to_disk(self, tmp_path, monkeypatch):
+        """Only what this run could have written is looked at, so another suite's temporary files can not turn it red.
+
+        The old form listed the shared temporary directory before and after, and failed whenever another pytest
+        process on the machine created a file in between. Here every file this process opens for writing, anywhere,
+        while ``rank_upload`` runs is recorded by an audit hook, and the temporary directory and the working directory
+        are this test's own empty ones.
+        """
+        written = _writes_during(lambda: None)  # warm-up: the hook is installed once per process
+        assert written == []
+        own_tmp, own_cwd = tmp_path / "tmp", tmp_path / "cwd"
+        own_tmp.mkdir()
+        own_cwd.mkdir()
+        monkeypatch.setattr(tempfile, "tempdir", str(own_tmp))
+        monkeypatch.chdir(own_cwd)
+        rank_upload("book.csv", _csv(6), CRITERIA, use_judge=False, embedder=FakeEmbedder())  # lazy imports load here
+        written = _writes_during(
+            lambda: rank_upload("book.csv", _csv(6), CRITERIA, use_judge=False, embedder=FakeEmbedder()))
+        assert written == []
+        assert list(own_tmp.iterdir()) == [] and list(own_cwd.iterdir()) == []
 
 
 class TestXlsxPath:

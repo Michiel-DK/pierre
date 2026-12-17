@@ -162,15 +162,19 @@ def test_the_leaves_name_the_branch_and_skip_the_branch_flags():
 RECORDINGS = Path(__file__).resolve().parents[1] / "fixtures" / "agent_recordings"
 
 
-def test_no_recorded_session_returns_the_fields_added_without_new_recordings():
-    # A not-found lookup and search_portfolio's similarity reached the evidence without moving a recorded request hash
-    # only because no recorded session returns them. A recording that does would need these two in its requests.
+def test_a_recorded_session_that_returns_the_fields_added_without_new_recordings_was_recorded_after_them():
+    # A not-found lookup and search_portfolio's similarity reached the evidence on 4 Dec 2026 without moving a recorded
+    # request hash, because no recording returned them then. A recording that returns them must be made with them in its
+    # requests: on or after the re-record of 5 Dec 2026 (test_agent_recordings checks every request hash).
     for path in sorted(RECORDINGS.glob("*.trace.jsonl")):
+        header = json.loads((RECORDINGS / path.name.replace(".trace.jsonl", ".jsonl")).read_text(encoding="utf-8").splitlines()[0])
         for line in path.read_text(encoding="utf-8").splitlines():
             record = json.loads(line)
             for call, result in zip(record["tool_calls"], record["tool_results"]):
-                assert call["tool"] != "search_portfolio", path.name
-                assert not (call["tool"] == "lookup_firm" and isinstance(result, dict) and result.get("found") is False), path.name
+                returns = call["tool"] == "search_portfolio" or (
+                    call["tool"] == "lookup_firm" and isinstance(result, dict) and result.get("found") is False
+                )
+                assert not returns or header["recorded_on"] >= "2026-12-05", path.name
 
 
 def test_a_lookup_that_found_nothing_reaches_the_auditor():

@@ -2456,7 +2456,7 @@
   "unnoticed_on_base": 114,
   "where": "measured on 4 Dec 2026 over all six modules in the private source repository; not reproducible here because canary.py differs"
  },
- "scope": "five of the six measuring modules. The sixth, pierre/agent/canary.py, is an older version in this repository than the one measured on 4 Dec 2026, so its changes are not run here. The five are byte-identical to the 4 Dec versions, so `list` gives the same changes and ids.",
+ "scope": "five of the six measuring modules. The sixth, pierre/agent/canary.py, is not the version measured on 4 Dec 2026, so its changes are not run here. The five are byte-identical to the 4 Dec versions, so `list` gives the same changes and ids.",
  "totals": {
   "changes": 270,
   "noticed_on_base": 193,

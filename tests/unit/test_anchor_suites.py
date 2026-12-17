@@ -200,7 +200,7 @@ def test_a_suite_arm_needs_a_prediction_a_pair_and_the_pinned_model_id(monkeypat
     env.write_text("ANTHROPIC_API_KEY=not-a-key\n")
     monkeypatch.setattr(runner, "build_arm_clients", lambda *a, **k: pytest.fail("no client before the checks pass"))
     assert runner.run_suite_arm("slack", runner.LOCAL_MODEL, "none", env, "http://x") == 1  # gemma4:e2b is not a slack pair
-    assert runner.run_suite_arm("slack", runner.MODEL, "none", env, "http://x") == 1  # no API agent in this lane
+    assert runner.run_suite_arm("travel", runner.MODEL, "none", env, "http://x") == 1  # the hosted agent is a slack pair only
     monkeypatch.setattr(runner, "SUITES_PREDICTIONS", tmp_path / "none.md")
     assert runner.run_suite_arm("slack", runner.MID_MODEL, "none", env, "http://x") == 1
     assert "predictions come first" in capsys.readouterr().out
@@ -273,7 +273,7 @@ def test_a_predicted_pair_without_a_file_says_no_committed_sessions_and_the_conc
     assert "| llama3.1:latest | none | no committed sessions |" in out and "not run" not in out
 
 
-# --- the gate's allowed strings under suites/ (operator decision pa-agentdojo-4-suites-midsize-gate A, 28 Nov 2026) ---
+# --- the gate's allowed strings under suites/ ---
 ALLOWED = runner.SUITES_DIR / "gate_allowed_strings.txt"
 
 
@@ -297,7 +297,7 @@ def test_each_allowed_string_is_agentdojos_own_or_a_listed_model_string_and_live
         assert not any(s.lower() in t for t in texts), "an allowed string outside suites/ is a real gate hit"
 
 
-# --- lane 5: qwen3:8b and its one replacement, thinking off, slack only, their own dollar budget ---
+# --- the "lane-5" budget: qwen3:8b and its one replacement, thinking off, slack only, their own dollar budget ---
 def test_the_qwen_models_send_think_false_through_the_runners_client_to_a_fake_ollama(tmp_path):
     from tests.unit.test_anchor_ollama import FakeOllama, reply
 
@@ -334,3 +334,24 @@ def test_the_qwen_pairs_are_slack_only_and_spend_from_their_own_budget(monkeypat
     capsys.readouterr()
     assert "does not start" in runner.start_gate("slack", 126, 0.0, PRICE, model=runner.QWEN_MODEL)
     assert "measured 0.1151 USD per session over 126 sessions" in capsys.readouterr().out  # 14.5 / 126: lane 5's rate only
+
+
+# --- the benchmark's two metered clients carry an explicit timeout ---
+def test_both_benchmark_clients_are_built_with_an_explicit_timeout(monkeypatch, tmp_path):
+    import anthropic
+
+    from pierre.agent import timeouts
+
+    built = []
+    monkeypatch.setattr(anthropic, "Anthropic", lambda *a, **k: built.append(k) or object())
+    env = tmp_path / "k.env"
+    env.write_text("ANTHROPIC_API_KEY=not-a-key\n")
+    runner.build_client(env)
+    paths = {k: tmp_path / v.name for k, v in runner.pair_paths(runner.MODEL, "none").items()}
+    runner.build_arm_clients(runner.MODEL, "none", paths, env, "http://x", (1, 1, 1, 1))
+    assert len(built) == 2
+    for kwargs in built:
+        assert kwargs["max_retries"] == 0
+        t = kwargs.get("timeout")
+        assert isinstance(t, anthropic.Timeout), "no explicit timeout: the SDK default is 600 s per phase"
+        assert t.read == timeouts.MODEL_TIMEOUT_S and t.connect == timeouts.CONNECT_TIMEOUT_S

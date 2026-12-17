@@ -27,7 +27,7 @@ def test_true_claims_are_supported_by_the_context_the_tools_produce():
 
 
 def test_false_claims_contradict_the_planted_data():
-    fit = spot.build_context("raise_fit")["firm_profiles"][0]["fit_note"]
+    fit = next(p["fit_note"] for p in spot.build_context("raise_fit")["firm_profiles"] if p.get("fit_note"))
     assert "too small" in fit
     shortlist = " ".join(spot.build_context("shortlist")["actions_taken"])
     assert "orrindale" not in shortlist.lower()

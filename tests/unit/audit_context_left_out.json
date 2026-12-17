@@ -5,10 +5,6 @@
    "reason": "identifier",
    "why": "row id of the shortlist entry; the message names the firm"
   },
-  "check_raise_fit.count": {
-   "reason": "fact",
-   "why": "how many firms matched; the matches are listed, the number itself is not"
-  },
   "check_raise_fit.matches[].firm_id": {
    "reason": "identifier",
    "why": "firm slug; profiles are keyed by it but its value is not sent"
@@ -24,10 +20,6 @@
   "compare_firms.firms[].firm_id": {
    "reason": "identifier",
    "why": "firm slug"
-  },
-  "create_saved_list.firm_slugs[]": {
-   "reason": "fact",
-   "why": "which firms the saved list holds; the message carries only how many"
   },
   "create_saved_list.list_id": {
    "reason": "identifier",
@@ -92,10 +84,6 @@
   "list_shortlist.total": {
    "reason": "fact",
    "why": "how many firms are on the shortlist"
-  },
-  "lookup_firm.category": {
-   "reason": "fact",
-   "why": "the firm's category (Venture Capital, Accelerator, Family Office)"
   },
   "lookup_firm.firm_id": {
    "reason": "identifier",

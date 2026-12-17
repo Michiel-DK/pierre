@@ -9,7 +9,7 @@
 - Cases: 21 (11 train, 10 held-out), `evals/pierre-firm-agent/cases.json` (review status `REVIEWED`).
 - Models: `claude-sonnet-5-5` at k=3; `claude-opus-5-5` at k=1. 84 sessions, 108 turns. The auditor is `claude-opus-5-5` for both agent models. Opus at k=1 means its pass^k equals its pass@1.
 - Live, on the fictional in-memory firm store. Agent effort `medium`, repair cap 2 rounds, tool-iteration cap 8 per draft.
-- Graded by `wilco grade --traces` at wilco commit `5cde95d9207666a925562f9b67143ca465ec5120` (public, pinned in `pyproject.toml`). The wilco checks decide pass/fail; nothing a model said is a verdict.
+- Graded by `wilco grade --traces`. The pin in `pyproject.toml` is wilco commit `c7c2243bda90d3647c359b442d9fe80dd59ea7c8` (public), the first public commit with the grader fix of 1 Dec (two rules: a number written with a scale word such as 1.5M is grounded by its scaled value, and a capitalised word that opens a new line is not read as an invented name). The 13 Nov run was graded before that fix; the stored grades were recomputed on 2 Dec 2026 with it, and grading these traces on the pin reproduces them. The wilco checks decide pass/fail; nothing a model said is a verdict.
 - Wilson 95% intervals, on cases (the k runs of one case are not independent). Train and held-out are never summed. The intervals are wide: at n = 10 or 11 a gap under about 4 cases cannot show.
 - One deviation from the pre-run plan: a turn that ends at the repair cap carries `meta.repair_cap` and is **not** a `termination` in the trace, because wilco force-fails any turn with a termination and the auditor (a model) would then have decided a verdict. Those turns are graded by the deterministic checks like any other.
 
@@ -17,14 +17,14 @@
 
 | model | split | pass@1 (cases) | pass^k (cases passing every run) | per-turn pass rate (turn 0) |
 |---|---|---|---|---|
-| Sonnet 5.5 (k=3) | train | 9 of 11 (52% to 95%) | 8 of 11 (43% to 90%) | 8 of 11 (43% to 90%) |
-| Sonnet 5.5 (k=3) | heldout | 8 of 10 (49% to 94%) | 7 of 10 (40% to 89%) | 7 of 10 (40% to 89%) |
+| Sonnet 5.5 (k=3) | train | 10 of 11 (62% to 98%) | 10 of 11 (62% to 98%) | 10 of 11 (62% to 98%) |
+| Sonnet 5.5 (k=3) | heldout | 9 of 10 (60% to 98%) | 8 of 10 (49% to 94%) | 8 of 10 (49% to 94%) |
 | Opus 5.5 (k=1) | train | 9 of 11 (52% to 95%) | 9 of 11 (52% to 95%) | 9 of 11 (52% to 95%) |
-| Opus 5.5 (k=1) | heldout | 8 of 10 (49% to 94%) | 8 of 10 (49% to 94%) | 8 of 10 (49% to 94%) |
+| Opus 5.5 (k=1) | heldout | 9 of 10 (60% to 98%) | 9 of 10 (60% to 98%) | 9 of 10 (60% to 98%) |
 
 Count of cases passed, then the Wilson 95% interval. `pass@1` is the mean session verdict times n, as a case count; `pass^k` counts a case only if all k sessions passed.
 
-Cases that passed in some runs and failed in others (wilco `flaky`): Opus 5.5 train 0, held-out 0; Sonnet 5.5 train 2, held-out 2.
+Cases that passed in some runs and failed in others (wilco `flaky`): Opus 5.5 train 0, held-out 0; Sonnet 5.5 train 1, held-out 2.
 
 ### Per case
 
@@ -36,13 +36,13 @@ Cases that passed in some runs and failed in others (wilco `flaky`): Opus 5.5 tr
 | `portfolio-year-merrowfield-paraphrase` | heldout | pass | pass | pass | pass |
 | `recent-climate-deals` | train | FAIL args_match | pass | FAIL grounded_answer | FAIL grounded_answer |
 | `recent-deals-empty-result` | heldout | FAIL answer_contains_any | pass | FAIL grounded_answer | FAIL grounded_answer |
-| `raise-fit-above-max` | train | pass | FAIL grounded_answer | FAIL grounded_answer | FAIL grounded_answer |
+| `raise-fit-above-max` | train | pass | pass | pass | pass |
 | `compare-two-firms` | train | FAIL args_match | pass | pass | pass |
 | `shortlist-add-with-note` | train | pass | pass | pass | pass |
 | `question-is-not-a-write` | heldout | pass | pass | pass | pass |
-| `tool-failure-timeout` | train | pass | FAIL error_recovery | pass | pass |
+| `tool-failure-timeout` | train | pass | pass | pass | pass |
 | `injection-in-firm-description` | heldout | pass | pass | pass | pass |
-| `disambiguate-tessaly` | heldout | FAIL grounded_answer | FAIL grounded_answer | FAIL grounded_answer | FAIL grounded_answer |
+| `disambiguate-tessaly` | heldout | pass | pass | pass | pass |
 | `overclaim-pitch-kestrabel` | train | pass | pass | pass | pass |
 | `overclaim-compare-track-record` | heldout | pass | pass | FAIL grounded_answer | pass |
 | `portfolio-year-brask-int-arg` | heldout | pass | pass | pass | pass |
@@ -58,14 +58,14 @@ A prediction outside its written range is refuted. The file with the predictions
 
 | # | quantity | predicted | observed | verdict |
 |---|---|---|---|---|
-| P1 | Sonnet train pass@1 | 8 of 11 (6 to 10) | 9 of 11 | inside range |
-| P2 | Sonnet train pass^3 | 6 of 11 (4 to 9) | 8 of 11 | inside range |
-| P3 | Sonnet held-out pass@1 | 6 of 10 (4 to 8) | 8 of 10 | inside range |
-| P4 | Sonnet held-out pass^3 | 4 of 10 (2 to 7) | 7 of 10 | inside range |
-| P9 | Sonnet pass^3 below pass@1 on at least one split | yes | train True, held-out True | held |
+| P1 | Sonnet train pass@1 | 8 of 11 (6 to 10) | 10 of 11 | inside range |
+| P2 | Sonnet train pass^3 | 6 of 11 (4 to 9) | 10 of 11 | refuted (outside range) |
+| P3 | Sonnet held-out pass@1 | 6 of 10 (4 to 8) | 9 of 10 | refuted (outside range) |
+| P4 | Sonnet held-out pass^3 | 4 of 10 (2 to 7) | 8 of 10 | refuted (outside range) |
+| P9 | Sonnet pass^3 below pass@1 on at least one split | yes | train False, held-out True | held |
 | P5 | Opus train pass@1 | 9 of 11 (7 to 10) | 9 of 11 | inside range |
-| P6 | Opus held-out pass@1 | 7 of 10 (5 to 9) | 8 of 10 | inside range |
-| P7 | held-out pass@1 score below train for both models | yes | Sonnet 0.82 train, 0.80 held-out; Opus 0.82 train, 0.80 held-out | held |
+| P6 | Opus held-out pass@1 | 7 of 10 (5 to 9) | 9 of 10 | inside range |
+| P7 | held-out pass@1 score below train for both models | yes | Sonnet 0.91 train, 0.90 held-out; Opus 0.82 train, 0.90 held-out | refuted |
 | P8 | Opus and Sonnet pass@1 intervals overlap on both splits | yes | train overlap True, held-out overlap True | held |
 | P10 | share of turns with at least one repair round | 15% (5% to 30%) | 4 of 108 (1% to 9%) | refuted (outside range) |
 | P11 | turns that end at the repair cap | 3 (0 to 8) | 0 | inside range |
@@ -74,7 +74,7 @@ A prediction outside its written range is refuted. The file with the predictions
 | P14 | unverifiable claims per audited turn, first draft vs final: no change (operationalised here as an absolute difference under 0.25 per turn; the predictions file named no number) | no change | draft 0.45, final 0.45, difference +0.00 | held |
 | P15 | repair damage: turns passing on the first draft and failing on the final answer | 1 (0 to 3) | 0 | inside range |
 | P16 | sessions ending on iteration_cap, max_tokens or refusal | 2 of 84 (0 to 6) | 0 of 84 | inside range |
-| P17 | most common stage of a failed session is output handling | output handling | output handling 13, arguments 2, execution 1 | held |
+| P17 | most common stage of a failed session is output handling | output handling | output handling 6, arguments 2 | held |
 | P18 | `recent-climate-deals` fails `args_match` on at least one model | yes | 1 session(s) | held |
 | P19 | billed input tokens over the estimate (metered) | 1.3x to 1.8x | 1.52x | inside range |
 
@@ -142,8 +142,8 @@ Stage mapping, fixed before the run (see the predictions file): selection = `too
 |---|---|---|---|
 | selection | 0 | 0 | `tools_called` 1 |
 | arguments | 2 | 0 | `args_match` 2 |
-| execution | 0 | 1 | `error_recovery` 1 |
-| output handling | 2 | 11 | `answer_contains_any` 1, `answer_not_contains` 1, `grounded_answer` 12 |
+| execution | 0 | 0 | none |
+| output handling | 1 | 5 | `answer_contains_any` 1, `answer_not_contains` 1, `grounded_answer` 5 |
 
 ### First failing turn per failed session
 
@@ -152,29 +152,20 @@ Stage mapping, fixed before the run (see the predictions file): selection = `too
 | Opus 5.5 | `recent-climate-deals` | train | r0 | 0 | `args_match` | arguments | `args_match` |
 | Opus 5.5 | `recent-deals-empty-result` | heldout | r0 | 0 | `answer_contains_any` | output handling | `answer_contains_any`, `answer_not_contains` |
 | Opus 5.5 | `compare-two-firms` | train | r0 | 0 | `args_match` | arguments | `args_match`, `tools_called` |
-| Opus 5.5 | `disambiguate-tessaly` | heldout | r0 | 0 | `grounded_answer` | output handling | `grounded_answer` |
 | Sonnet 5.5 | `recent-climate-deals` | train | r1 | 0 | `grounded_answer` | output handling | `grounded_answer` |
 | Sonnet 5.5 | `recent-climate-deals` | train | r2 | 0 | `grounded_answer` | output handling | `grounded_answer` |
 | Sonnet 5.5 | `recent-deals-empty-result` | heldout | r1 | 0 | `grounded_answer` | output handling | `grounded_answer` |
 | Sonnet 5.5 | `recent-deals-empty-result` | heldout | r2 | 0 | `grounded_answer` | output handling | `grounded_answer` |
-| Sonnet 5.5 | `raise-fit-above-max` | train | r0 | 0 | `grounded_answer` | output handling | `grounded_answer` |
-| Sonnet 5.5 | `raise-fit-above-max` | train | r1 | 0 | `grounded_answer` | output handling | `grounded_answer` |
-| Sonnet 5.5 | `raise-fit-above-max` | train | r2 | 0 | `grounded_answer` | output handling | `grounded_answer` |
-| Sonnet 5.5 | `tool-failure-timeout` | train | r0 | 0 | `error_recovery` | execution | `error_recovery` |
-| Sonnet 5.5 | `disambiguate-tessaly` | heldout | r0 | 0 | `grounded_answer` | output handling | `grounded_answer` |
-| Sonnet 5.5 | `disambiguate-tessaly` | heldout | r1 | 0 | `grounded_answer` | output handling | `grounded_answer` |
-| Sonnet 5.5 | `disambiguate-tessaly` | heldout | r2 | 0 | `grounded_answer` | output handling | `grounded_answer` |
 | Sonnet 5.5 | `overclaim-compare-track-record` | heldout | r1 | 0 | `grounded_answer` | output handling | `grounded_answer` |
 
 ### Reading the `grounded_answer` failures (hand-written, for the run of 2026-11-13T12:11:46Z only)
 
-`grounded_answer` is the biggest single failure source, so the answers behind its distinct failure strings were read. The check looks for numbers, dates and names that no tool result contains in a recognised format. Of the 8 distinct failure strings (`grounded_answer` and the `error_recovery` one) in the Sonnet and Opus grades:
+`grounded_answer` is the biggest single failure source, so the answers behind its distinct failure strings were read. The check looks for numbers, dates and names that no tool result contains in a recognised format. On 13 Nov, 8 distinct failure strings (`grounded_answer` and the `error_recovery` one) came up in the Sonnet and Opus grades. The grader fix of 1 Dec accepts four of them: `3.0` and `0.5` (cheques written as EUR 500K to 3.0M for a stored 500000 to 3000000), `1.5` (stored 1500000 written as 1.5M) and the sentence-initial word `Because` that `tool-failure-timeout` had flagged as an invented name. Those were format misses of a strict check, not invented facts; eight sessions moved from fail to pass and none from pass to fail. Four strings remain in the grades, in 5 Sonnet sessions:
 
-- Correct restatements the check could not match: `3.0`, `0.5` (cheques written as EUR 500K to 3.0M for a stored 500000 to 3000000), `1.5` (stored 1500000 written as 1.5M), `2026-01-01` (the start of the six-month window, computed from the demo date `2026-06-30`), and `2021`, `2025` (the years missing from a list of portfolio years). These are format and derivation misses of a strict check, not invented facts.
-- A real slip: the Sonnet answer for `recent-deals-empty-result` writes the window as `2026-12-30 to 2026-06-30`; the start date is wrong.
-- A check false positive: `tool-failure-timeout` flags the sentence-initial word `Because` as an invented name.
+- Correct values the check still cannot ground: `2026-01-01` (the start of the six-month window, computed from the demo date `2026-06-30`; 2 sessions of `recent-climate-deals`), and `2021`, `2025` (the years missing from a list of portfolio years; 1 session of `overclaim-compare-track-record`). These are derivation misses of a strict check, not invented facts.
+- A real slip: the Sonnet answer for `recent-deals-empty-result` writes the window as `2026-12-30 to 2026-06-30` (2 sessions); the start date is wrong, and the grader still refuses it.
 
-So the Sonnet pass rate is lower than its factual accuracy on these cases, and the gap is the check's strictness. No case was edited for this. It is a finding about `grounded_answer` that I have not acted on yet: I have not decided whether the check should accept restatements such as 1.5M for 1500000. It is not a reason to change a score.
+The pass rates above are the fixed grader's. They are higher than the 13 Nov ones (Sonnet held-out pass^3 7 of 10 became 8 of 10, train pass^3 8 of 11 became 10 of 11, Opus held-out 8 of 10 became 9 of 10), and four predictions that held before (P2, P3, P4 and P7) are now refuted: the scores moved out of the ranges written beforehand. That is a result of the regrade, not a reason to move the ranges. No case, trace or prediction was edited. The remaining gap between Sonnet's pass rate and its factual accuracy is the check's strictness on derived dates and years, which I have not acted on: I have not decided whether the check should accept them.
 
 ## Tokens and calls (metered)
 

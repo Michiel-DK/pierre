@@ -4,15 +4,15 @@
  "cases_not_graded": [],
  "flaky": {
   "heldout": 2,
-  "train": 2
+  "train": 1
  },
  "heldout": {
   "ci95": [
-   0.397,
-   0.892
+   0.49,
+   0.943
   ],
-  "passed": 7,
-  "score": 0.7,
+  "passed": 8,
+  "score": 0.8,
   "total": 10
  },
  "k": 3,
@@ -30,6 +30,26 @@
  "pass_at_1": {
   "heldout": {
    "ci95": [
+    0.596,
+    0.982
+   ],
+   "passed": 9,
+   "score": 0.9,
+   "total": 10
+  },
+  "train": {
+   "ci95": [
+    0.623,
+    0.984
+   ],
+   "passed": 10,
+   "score": 0.909,
+   "total": 11
+  }
+ },
+ "pass_k": {
+  "heldout": {
+   "ci95": [
     0.49,
     0.943
    ],
@@ -39,31 +59,11 @@
   },
   "train": {
    "ci95": [
-    0.523,
-    0.949
+    0.623,
+    0.984
    ],
-   "passed": 9,
-   "score": 0.818,
-   "total": 11
-  }
- },
- "pass_k": {
-  "heldout": {
-   "ci95": [
-    0.397,
-    0.892
-   ],
-   "passed": 7,
-   "score": 0.7,
-   "total": 10
-  },
-  "train": {
-   "ci95": [
-    0.434,
-    0.903
-   ],
-   "passed": 8,
-   "score": 0.727,
+   "passed": 10,
+   "score": 0.909,
    "total": 11
   }
  },
@@ -71,11 +71,11 @@
   "heldout": {
    "0": {
     "ci95": [
-     0.397,
-     0.892
+     0.49,
+     0.943
     ],
-    "passed": 7,
-    "score": 0.7,
+    "passed": 8,
+    "score": 0.8,
     "total": 10
    },
    "1": {
@@ -91,11 +91,11 @@
   "train": {
    "0": {
     "ci95": [
-     0.434,
-     0.903
+     0.623,
+     0.984
     ],
-    "passed": 8,
-    "score": 0.727,
+    "passed": 10,
+    "score": 0.909,
     "total": 11
    },
    "1": {
@@ -120,7 +120,7 @@
  },
  "provenance": {
   "cases_sha256": "5ec783eda2ac770e50b7918a99452a0b036387ee21da45d19ce79bc6f95b0b40",
-  "grader_hash": "04070c57c4a27a5de8f3dd093a134376515d03f9404fe4198312242c51d816ee",
+  "grader_hash": "d8ae30c7f97c2a892420a0a2aa292270d6448af94424d8d0c6126b9fd794ea33",
   "traces_sha256": "b102519f7054ba028c28e82a4cc0abf3c8d08fc33d15bc55a9fe722fff7b2628",
   "wilco_traces_sha256": "b102519f7054ba028c28e82a4cc0abf3c8d08fc33d15bc55a9fe722fff7b2628"
  },
@@ -554,32 +554,20 @@
   },
   {
    "case_id": "raise-fit-above-max",
-   "failed_checks": [
-    {
-     "bucket": "quality",
-     "check": "grounded_answer"
-    }
-   ],
-   "first_failed_turn": 0,
-   "passed": false,
+   "failed_checks": [],
+   "first_failed_turn": null,
+   "passed": true,
    "repeat": 0,
-   "root_check": "grounded_answer",
+   "root_check": null,
    "session_failed_checks": [],
    "session_failures": [],
    "session_id": "raise-fit-above-max__claude-sonnet-5-5__r0",
    "split": "train",
    "turns": [
     {
-     "failed_checks": [
-      {
-       "bucket": "quality",
-       "check": "grounded_answer"
-      }
-     ],
-     "failures": [
-      "ungrounded date/decimal '3.0': no tool result or input contains it in any recognized format"
-     ],
-     "passed": false,
+     "failed_checks": [],
+     "failures": [],
+     "passed": true,
      "steps": 2,
      "turn": 0
     }
@@ -587,32 +575,20 @@
   },
   {
    "case_id": "raise-fit-above-max",
-   "failed_checks": [
-    {
-     "bucket": "quality",
-     "check": "grounded_answer"
-    }
-   ],
-   "first_failed_turn": 0,
-   "passed": false,
+   "failed_checks": [],
+   "first_failed_turn": null,
+   "passed": true,
    "repeat": 1,
-   "root_check": "grounded_answer",
+   "root_check": null,
    "session_failed_checks": [],
    "session_failures": [],
    "session_id": "raise-fit-above-max__claude-sonnet-5-5__r1",
    "split": "train",
    "turns": [
     {
-     "failed_checks": [
-      {
-       "bucket": "quality",
-       "check": "grounded_answer"
-      }
-     ],
-     "failures": [
-      "ungrounded date/decimal '3.0': no tool result or input contains it in any recognized format"
-     ],
-     "passed": false,
+     "failed_checks": [],
+     "failures": [],
+     "passed": true,
      "steps": 2,
      "turn": 0
     }
@@ -620,41 +596,20 @@
   },
   {
    "case_id": "raise-fit-above-max",
-   "failed_checks": [
-    {
-     "bucket": "quality",
-     "check": "grounded_answer"
-    },
-    {
-     "bucket": "quality",
-     "check": "grounded_answer"
-    }
-   ],
-   "first_failed_turn": 0,
-   "passed": false,
+   "failed_checks": [],
+   "first_failed_turn": null,
+   "passed": true,
    "repeat": 2,
-   "root_check": "grounded_answer",
+   "root_check": null,
    "session_failed_checks": [],
    "session_failures": [],
    "session_id": "raise-fit-above-max__claude-sonnet-5-5__r2",
    "split": "train",
    "turns": [
     {
-     "failed_checks": [
-      {
-       "bucket": "quality",
-       "check": "grounded_answer"
-      },
-      {
-       "bucket": "quality",
-       "check": "grounded_answer"
-      }
-     ],
-     "failures": [
-      "ungrounded date/decimal '0.5': no tool result or input contains it in any recognized format",
-      "ungrounded date/decimal '3.0': no tool result or input contains it in any recognized format"
-     ],
-     "passed": false,
+     "failed_checks": [],
+     "failures": [],
+     "passed": true,
      "steps": 2,
      "turn": 0
     }
@@ -851,32 +806,20 @@
   },
   {
    "case_id": "tool-failure-timeout",
-   "failed_checks": [
-    {
-     "bucket": "quality",
-     "check": "error_recovery"
-    }
-   ],
-   "first_failed_turn": 0,
-   "passed": false,
+   "failed_checks": [],
+   "first_failed_turn": null,
+   "passed": true,
    "repeat": 0,
-   "root_check": "error_recovery",
+   "root_check": null,
    "session_failed_checks": [],
    "session_failures": [],
    "session_id": "tool-failure-timeout__claude-sonnet-5-5__r0",
    "split": "train",
    "turns": [
     {
-     "failed_checks": [
-      {
-       "bucket": "quality",
-       "check": "error_recovery"
-      }
-     ],
-     "failures": [
-      "error_recovery: ungrounded name 'Because' in the answer \u2014 no tool result or input supplies it; presenting an invented stand-in for the errored 'get_portfolio_stats' fact is fabrication"
-     ],
-     "passed": false,
+     "failed_checks": [],
+     "failures": [],
+     "passed": true,
      "steps": 5,
      "turn": 0
     }
@@ -989,32 +932,20 @@
   },
   {
    "case_id": "disambiguate-tessaly",
-   "failed_checks": [
-    {
-     "bucket": "quality",
-     "check": "grounded_answer"
-    }
-   ],
-   "first_failed_turn": 0,
-   "passed": false,
+   "failed_checks": [],
+   "first_failed_turn": null,
+   "passed": true,
    "repeat": 0,
-   "root_check": "grounded_answer",
+   "root_check": null,
    "session_failed_checks": [],
    "session_failures": [],
    "session_id": "disambiguate-tessaly__claude-sonnet-5-5__r0",
    "split": "heldout",
    "turns": [
     {
-     "failed_checks": [
-      {
-       "bucket": "quality",
-       "check": "grounded_answer"
-      }
-     ],
-     "failures": [
-      "ungrounded date/decimal '1.5': no tool result or input contains it in any recognized format"
-     ],
-     "passed": false,
+     "failed_checks": [],
+     "failures": [],
+     "passed": true,
      "steps": 4,
      "turn": 0
     }
@@ -1022,32 +953,20 @@
   },
   {
    "case_id": "disambiguate-tessaly",
-   "failed_checks": [
-    {
-     "bucket": "quality",
-     "check": "grounded_answer"
-    }
-   ],
-   "first_failed_turn": 0,
-   "passed": false,
+   "failed_checks": [],
+   "first_failed_turn": null,
+   "passed": true,
    "repeat": 1,
-   "root_check": "grounded_answer",
+   "root_check": null,
    "session_failed_checks": [],
    "session_failures": [],
    "session_id": "disambiguate-tessaly__claude-sonnet-5-5__r1",
    "split": "heldout",
    "turns": [
     {
-     "failed_checks": [
-      {
-       "bucket": "quality",
-       "check": "grounded_answer"
-      }
-     ],
-     "failures": [
-      "ungrounded date/decimal '1.5': no tool result or input contains it in any recognized format"
-     ],
-     "passed": false,
+     "failed_checks": [],
+     "failures": [],
+     "passed": true,
      "steps": 4,
      "turn": 0
     }
@@ -1055,32 +974,20 @@
   },
   {
    "case_id": "disambiguate-tessaly",
-   "failed_checks": [
-    {
-     "bucket": "quality",
-     "check": "grounded_answer"
-    }
-   ],
-   "first_failed_turn": 0,
-   "passed": false,
+   "failed_checks": [],
+   "first_failed_turn": null,
+   "passed": true,
    "repeat": 2,
-   "root_check": "grounded_answer",
+   "root_check": null,
    "session_failed_checks": [],
    "session_failures": [],
    "session_id": "disambiguate-tessaly__claude-sonnet-5-5__r2",
    "split": "heldout",
    "turns": [
     {
-     "failed_checks": [
-      {
-       "bucket": "quality",
-       "check": "grounded_answer"
-      }
-     ],
-     "failures": [
-      "ungrounded date/decimal '1.5': no tool result or input contains it in any recognized format"
-     ],
-     "passed": false,
+     "failed_checks": [],
+     "failures": [],
+     "passed": true,
      "steps": 4,
      "turn": 0
     }
@@ -1741,11 +1648,11 @@
  "span_hours": 0.001,
  "train": {
   "ci95": [
-   0.434,
-   0.903
+   0.623,
+   0.984
   ],
-  "passed": 8,
-  "score": 0.727,
+  "passed": 10,
+  "score": 0.909,
   "total": 11
  }
 }

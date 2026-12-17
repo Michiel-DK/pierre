@@ -30,6 +30,8 @@ logger = logging.getLogger(__name__)
 JUDGE_MODEL = GEMINI_MATCHING_MODEL
 DEFAULT_BATCH_SIZE = 25
 DEFAULT_MAX_RETRIES = 2
+#: The scale the prompt asks for; a grade outside it is not kept.
+GRADE_MIN, GRADE_MAX = 0, 3
 
 SYS_PROMPT = (
     "You grade how well each COMPANY fits a stated SEARCH CRITERIA, for a "
@@ -123,11 +125,15 @@ def _grade_batch(
             usage = extract_usage_from_response(response)
             cost = compute_llm_cost(model, **usage)
             parsed = json.loads(response.text)
-            grades = {
-                obj["row_id"]: RerankGrade(grade=int(obj["grade"]), reason=obj.get("reason", ""))
-                for obj in parsed
-                if obj.get("row_id") in valid_ids
-            }
+            grades = {}
+            for obj in parsed:
+                if obj.get("row_id") not in valid_ids:
+                    continue
+                grade = int(obj["grade"])
+                # A grade outside the prompt's 0-3 scale would sort above every real grade (reorder_by_grade sorts by
+                # value), so the row is left ungraded instead and the result says it was degraded.
+                if GRADE_MIN <= grade <= GRADE_MAX:
+                    grades[obj["row_id"]] = RerankGrade(grade=grade, reason=obj.get("reason", ""))
             return grades, cost
         except Exception as exc:  # noqa: BLE001 — any failure retries, then degrades
             last_exc = exc

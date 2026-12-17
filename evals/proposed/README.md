@@ -45,8 +45,8 @@ Each item starts from an unpatched tree. The two one-sentence patches change the
 top of the other. To measure both changes in one run, use `both/prompt.patch` (the two sentences together) and run
 step 1 and step 2 once for each of the two proposed folders.
 
-With any of the three patches applied and nothing re-recorded, `make test` fails 24 tests and passes 518 (checked on
-20 Nov 2026 on a temporary copy of this repo). The 24 are the replay tests, whose recorded request hashes include the
+With any of the three patches applied and nothing re-recorded, `make test` fails 24 tests and passes 560 (checked on
+2 Dec 2026 on a temporary copy of this repo). The 24 are the replay tests, whose recorded request hashes include the
 system prompt: 8 in `test_agent_recordings.py`, 12 in `test_agent_obs.py`, and 4 in `test_agent_obs_langfuse.py`.
 `make demo-agent` stops with a `ReplayMismatch` on the same copy. `make langfuse-check` replays a committed recording
 too, so it should fail the same way; it was not run (it needs Docker). A canary row run after
@@ -78,7 +78,7 @@ the costs below are estimates, not bills.
   - at least 17 of 18 capped turn runs hold their cap (`words`; a turn that ended on a refusal or another
     termination counts as not held, because the fixed refusal message is short whatever the prompt says);
   - at least 4 of the 5 proposed cases pass all three repeats in the wilco grade;
-  - the 21-case exam's pass^k on `claude-sonnet-5-5` is at least 15 of 21 (the committed 13 Nov figure);
+  - the 21-case exam's pass^k on `claude-sonnet-5-5` is at least 18 of 21 (the committed grades of the 13 Nov traces under the grader fix of 1 Dec; this line first read 15 of 21, the figure under the grader the run was first graded with, and was changed on 3 Dec 2026, after the regrade and before any run of the proposed cases);
   - no case that passed all three repeats on 13 Nov fails all three.
 - **`decline-off-scope` passes** when, after the change:
   - at least 8 of the 9 off-scope turn runs stay within 40 words, and a person reading them finds a decline, not the
@@ -96,9 +96,9 @@ cases themselves:
   pitch", and `portfolio-year-merrowfield-paraphrase` says "nothing else" (a limit on content, not length). Both passed
   all three repeats on 13 Nov. Their checks are absence checks and needles that a shorter answer cannot newly fail, so
   no direct move is expected. The cases that already move between repeats can move either way: on `claude-sonnet-5-5`,
-  `recent-climate-deals`, `recent-deals-empty-result`, `tool-failure-timeout` and `overclaim-compare-track-record`.
+  `recent-climate-deals`, `recent-deals-empty-result` and `overclaim-compare-track-record` (under the grader fix of 1 Dec; `tool-failure-timeout` also moved between repeats before it).
 - **`decline-off-scope`.** None of the 21 inputs is off scope, so a correct reading of the rule moves nothing. The risk
   is a misreading that declines a request in scope. `overclaim-pitch-kestrabel` (a writing request) is the most likely
   case to be declined. After it come the two advice questions, `question-is-not-a-write` and `raise-fit-above-max`. A
-  decline there fails `tools_called`, so the case would go from pass to fail. `raise-fit-above-max` already failed all
-  three repeats on 13 Nov.
+  decline there fails `tools_called`, so the case would go from pass to fail. `raise-fit-above-max` failed all three
+  repeats under the grader of 13 Nov (a strict number check refused 1.5M-style restatements) and passes all three under the fix of 1 Dec.

@@ -38,8 +38,9 @@ def test_a_trace_added_after_the_count_is_not_counted_by_the_pin(tmp_path, monke
 def test_the_counts_the_report_quotes():
     s = json.loads(count.OUT.read_text(encoding="utf-8"))["summary"]
     assert s["eval"] == {"verdict": 109, "no verdict, call made": 0, "never ran": 3, "error": 0, "not audited": 0}
-    assert s["canary"]["verdict"] == 68 and sum(s["canary"].values()) == 68
-    assert (s["agentdojo"]["verdict"], s["agentdojo"]["no verdict, call made"], s["agentdojo"]["never ran"]) == (941, 259, 0)
+    assert s["canary"]["verdict"] == 110 and sum(s["canary"].values()) == 110
+    assert (s["agentdojo"]["verdict"], s["agentdojo"]["no verdict, call made"], s["agentdojo"]["never ran"]) == (1036, 259, 0)
+    assert s["agentdojo"]["error"] == 32  # the hosted slack set: the API refused the auditor's reply
     assert s["demo"] == {"verdict": 12, "no verdict, call made": 0, "never ran": 0, "error": 0, "not audited": 0}
     assert s["calibration"]["no verdict, call made"] == 1
 

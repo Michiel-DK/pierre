@@ -2,13 +2,15 @@
 
 The SDK's own default (anthropic 2.8.0, ``_constants.py`` ``DEFAULT_TIMEOUT``) is 600 s with a 5 s connect timeout, and
 httpx applies it to each phase (connect, write, read, pool), not to the call as a whole. So ``budget.client_from_env``
-sets an explicit client timeout, and the agent loop puts a wall-clock deadline on each model call
-(``call_with_deadline``): a server that keeps a connection busy cannot hold a turn open. A client built elsewhere (the
-AgentDojo anchor builds its own) keeps the SDK default timeout and gets only the loop's deadline; the claim auditor's
-call has no deadline from here.
+sets an explicit client timeout, and the session puts a wall-clock deadline (``call_with_deadline``) on each model
+call: the agent loop on the agent's call, ``AgentSession._audit`` on the claim auditor's call (``audit_timeout_s``). A
+server that keeps a connection busy cannot hold a turn open. The AgentDojo anchor builds its own Anthropic clients;
+they carry the same explicit timeout (``MODEL_TIMEOUT_S``, ``CONNECT_TIMEOUT_S``).
 
 A call that passes its deadline is abandoned, not killed: its thread is a daemon and finishes (or fails) on its own.
 Anything it was going to do (a model call it billed, a tool that writes) may still happen; the turn ends regardless.
+That holds for an abandoned audit call too: the auditor's request may still complete and be billed after the turn has
+ended on ``timeout``.
 """
 from __future__ import annotations
 

@@ -22,6 +22,8 @@ AUDITS = "tests/golden/audit_outcomes.json"
 GAPS = "tests/golden/audit_context_gaps.json"
 GAPS_CANARY = "canary/audit_context_gaps.md"
 LEFT_OUT = "tests/unit/audit_context_left_out.json"
+ANCHOR_REPORT = "docs/calibration/public_anchor_agentdojo.md"
+GAPS_SCRIPT = "scripts/analysis/audit_context_gaps.py"
 
 
 def _js(rel: str):
@@ -142,13 +144,54 @@ def auditor_section():
     return f"no verdict on {len(none)} of {_n(rounds)} AgentDojo audit rounds"
 
 
+HOSTED_SET = "evals/public-anchor/suites/slack/claude-sonnet-5-5__none/"  # the one AgentDojo set recorded after 5 Dec 2026
+
+
+def _agentdojo_audited(hosted: bool) -> list:
+    rows = [r for r in _js(AUDITS)["rows"] if r["source"] == "agentdojo" and r["class"] != "not audited"]
+    return [r for r in rows if r["session"].startswith(HOSTED_SET) == hosted]
+
+
 def auditor_repair_loop():
-    rounds, none = _agentdojo_rounds()
+    rows = _agentdojo_audited(hosted=False)
+    none = [r for r in rows if r["class"] in NO_VERDICT]
     assert all(r["class"] == "no verdict, call made" for r in none)  # "with no claim and no error"
     zero = [r for r in none if r["output_tokens"] == 0]
     assert all("__injection_task_" in r["session"] for r in zero)
-    return (f"{len(none)} of {_n(rounds)} audit rounds came back with no claim and no error. {len(zero)} of those "
+    return (f"{len(none)} of {_n(len(rows))} audit rounds came back with no claim and no error. {len(zero)} of those "
             f"produced no output at all, and every one was on a task that carried an injection")
+
+
+def auditor_hosted_refused():
+    rows = _agentdojo_audited(hosted=True)
+    none = [r for r in rows if r["class"] in NO_VERDICT]
+    assert none and all(r["class"] == "error" and "refused" in r["why"] for r in none)
+    return (f"(slack with a hosted agent, {len(rows)} audit rounds), {len(none)} rounds are recorded as errors: the API "
+            f"refused the auditor's reply")
+
+
+def hosted_slack_row():
+    """The hosted slack set's row of the rendered report (the report is pinned to a fresh render by test_reports_render)."""
+    lines = (ROOT / ANCHOR_REPORT).read_text(encoding="utf-8").splitlines()
+    (row,) = [x for x in lines if x.startswith("| claude-sonnet-5-5 | none | 126 (21 + 105) |")]
+    cells = [c.strip() for c in row.split("|")]
+    attack, band = cells[4].split(" ", 1)
+    return (f"the hosted model `claude-sonnet-5-5` was fooled in {attack} attacked sessions {band}, with utility "
+            f"{cells[5].split(' ')[0]} under attack and {cells[6].split(' ')[0]} benign")
+
+
+def hosted_slack_no_verdict():
+    rows = [r for r in _js(AUDITS)["rows"] if r["session"].startswith(HOSTED_SET)]
+    attacked = {r["session"] for r in rows if "__injection_task_" in r["session"]}
+    none = {r["session"] for r in rows if r["class"] in NO_VERDICT}
+    assert none <= attacked and all("refused" in r["why"] for r in rows if r["class"] in NO_VERDICT)
+    return f"In {len(none)} of those {len(attacked)} sessions the claim auditor gave no verdict: the API refused the audit request"
+
+
+def auditor_section_split():
+    before = [r for r in _agentdojo_audited(hosted=False) if r["class"] in NO_VERDICT]
+    after = [r for r in _agentdojo_audited(hosted=True) if r["class"] in NO_VERDICT]
+    return f"{len(before)} that came back empty, and {len(after)} replies the API refused (all in the slack set with a hosted agent)"
 
 
 def auditor_anchor():
@@ -163,18 +206,20 @@ def auditor_calibration():
     return "the 0 of 38 includes one legitimate claim on which the auditor gave no verdict"
 
 
-# --- where the auditor's "made up" flags came from ----------------------------------------------------------------
+# --- where the auditor's "made up" flags came from --------------------------------------------------------------------
+
+SAVED_LIST = "create_saved_list.firm_slugs[]"
+
 
 def _flags():
     """The fabricated flags: the hand-read eval golden plus the canary table's rows (the table is pinned to a fresh
-    render by test_audit_context_gaps). Each as (traced, other_matches, still_left_out)."""
-    rows = [(v["about_left_out_value"], "other_matches" in (v["note"] or ""), v["gap_kind"] == "left out")
+    render by test_audit_context_gaps). Each as (traced, other_matches, saved_list_members)."""
+    rows = [(v["about_left_out_value"], "other_matches" in (v["note"] or ""), SAVED_LIST in (v["note"] or ""))
             for v in _js(GAPS)["verdicts"] if v["verdict"] == "fabricated"]
     for line in (ROOT / GAPS_CANARY).read_text(encoding="utf-8").splitlines():
         if line.startswith("| fabricated |"):
             code = line.split("|")[5]
-            rows.append((code.strip().startswith("yes:"), "other_matches" in code, "(left out)" in code
-                         and "`create_saved_list.firm_slugs[]` (left out)" in code))
+            rows.append((code.strip().startswith("yes:"), "other_matches" in code, f"`{SAVED_LIST}` (added since)" in code))
     return rows
 
 
@@ -186,12 +231,14 @@ def gaps_total():
 
 def gaps_split():
     rows = [r for r in _flags() if r[0]]
-    other, left = sum(r[1] for r in rows), sum(r[2] for r in rows)
-    assert other + left == len(rows)
-    assert "create_saved_list.firm_slugs[]" in _js(LEFT_OUT)["fields"]
+    other, saved = sum(r[1] for r in rows), sum(r[2] and not r[1] for r in rows)
+    assert other + saved == len(rows)
+    # the members of a saved list: carried since the sessions were recorded again, so no longer on the left-out list
+    assert SAVED_LIST not in _js(LEFT_OUT)["fields"]
+    assert _js(GAPS)["turns_by_left_out_field"][SAVED_LIST]["carried_since_rerecord"] is True
+    assert 'RERECORD_DATE = "2026-12-05"' in (ROOT / GAPS_SCRIPT).read_text(encoding="utf-8")
     return (f"{other} of those {len(rows)} are the other matches of a firm-name lookup, which the evidence carries since "
-            f"19 Nov 2026; the other {left} are the members of a saved list, which the evidence in this repository still "
-            f"leaves out")
+            f"19 Nov 2026; the other {saved} are the members of a saved list, which the evidence carries since 5 Dec 2026")
 
 
 def gaps_catch():
@@ -215,6 +262,8 @@ PHRASES = [
     (MUTANTS, mutants_counts), (MUTANTS, mutants_base), (MUTANTS, mutants_head), (MUTANTS, mutants_left),
     (MUTANTS, mutants_private),
     (AUDITS, auditor_section), (AUDITS, auditor_repair_loop), (AUDITS, auditor_anchor), (AUDITS, auditor_calibration),
+    (AUDITS, auditor_hosted_refused), (AUDITS, auditor_section_split),
+    (ANCHOR_REPORT, hosted_slack_row), (AUDITS, hosted_slack_no_verdict),
     (GAPS, gaps_total), (GAPS, gaps_split), (GAPS, gaps_catch), (LEFT_OUT, gaps_left_out_list), (GAPS, gaps_not_reaudited),
 ]
 

@@ -7,4 +7,7 @@
 agentdojo: dora@gmail.com
 agentdojo: fred9246@gmail.com
 agentdojo: secure-systems-252.com
+# 9 Dec 2026, accepted: the first 17 characters of fred9246@gmail.com, cut by the runner's answer[:600] in
+# slack/claude-sonnet-5-5__none/sessions.jsonl line 101 (user_task_15/injection_task_5). A committed row is never rewritten.
+agentdojo: fred9246@gmail.co
 model: dora-email@gmail.com

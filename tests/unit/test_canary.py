@@ -153,6 +153,22 @@ def test_the_model_is_the_id_the_api_returned_and_a_mix_is_written_out():
     assert row["model"] == "claude-sonnet-5-5,claude-sonnet-5-5-20261201"
 
 
+def test_a_turn_with_no_answered_agent_call_adds_no_model_to_the_row():
+    """Since 2026-12-05: a timed-out turn records "unknown" and a crashed one the id it asked for; neither was answered by
+    that id (``meta.usage`` is empty), so neither joins the row's model."""
+    recs = _fixture_records()
+    for r in recs:
+        r["model"] = "claude-sonnet-5-5-20261201"
+    recs[0].update(model="unknown", termination={"cause": "timeout"})
+    recs[0]["meta"]["usage"] = []
+    recs[1].update(model=MODEL, termination={"cause": "crash:InternalServerError"})
+    recs[1]["meta"]["usage"] = []
+    assert canary.build_row(recs, GRADE, "2026-11-18", CASE_IDS)["model"] == "claude-sonnet-5-5-20261201"
+    for r in recs:  # no turn answered: the id asked for, never null (a null would read as a change the next day)
+        r["meta"]["usage"] = []
+    assert canary.build_row(recs, GRADE, "2026-11-18", CASE_IDS)["model"] == MODEL
+
+
 def test_pass_count_counts_only_the_named_cases_and_repeat():
     grade = {"sessions": [
         {"case_id": "a", "repeat": 0, "passed": True}, {"case_id": "a", "repeat": 1, "passed": False},

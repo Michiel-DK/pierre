@@ -38,7 +38,8 @@ def test_thresholds_file_holds_the_four_rules():
     assert THRESHOLDS["baseline_rows"] == 7
     assert THRESHOLDS["pass_drop"] == {"drop": 2, "consecutive_runs": 2}
     assert THRESHOLDS["cost"]["factor"] == 1.5
-    assert THRESHOLDS["terminations"]["causes"] == ["timeout", "max_tokens"]
+    assert THRESHOLDS["terminations"] == {"causes": ["timeout", "max_tokens", "refusal", "iteration_cap", "unexpected_pause_turn"],
+                                          "prefixes": ["crash:"]}
     assert THRESHOLDS["change"]["exit_code"] == 3
 
 
@@ -69,7 +70,7 @@ def test_the_metric_rows_are_in_date_order_one_per_date():
 def test_the_readme_states_the_thresholds_date_from_the_record_and_no_more():
     # A published copy has no history of this repository, so the record holds a date and no commit id, and the README
     # claims only that date plus the date check above; the order within the day is stated as private.
-    assert set(THRESHOLDS_ADDED) == {"date", "file", "note"}
+    assert set(THRESHOLDS_ADDED) == {"date", "file", "note", "changes"}
     assert (ROOT / THRESHOLDS_ADDED["file"]).exists()
     readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
     assert f"thresholds in `canary/thresholds.json`, dated {THRESHOLDS_ADDED['date']} in `canary/thresholds_added.json`, the date of the first row" in readme
@@ -187,14 +188,27 @@ def test_a_null_cost_skips_the_cost_rule_and_says_so():
 # --- rule 3: terminations ------------------------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("cause", ["timeout", "max_tokens"])
-def test_a_timeout_or_max_tokens_termination_fires(cause):
+@pytest.mark.parametrize("cause", ["timeout", "max_tokens", "refusal", "iteration_cap", "unexpected_pause_turn",
+                                   "crash:RateLimitError", "crash:InternalServerError"])
+def test_a_listed_or_crash_termination_fires(cause):
     r = check(series(8) + [row(9, causes={cause: 1})])
-    assert r.exit_code == 1 and any(a.startswith("termination") and cause in a for a in r.alerts)
+    assert r.exit_code == 1 and r.alerts == [f"termination: {cause} x1"]
 
 
-def test_other_termination_causes_do_not_fire():
-    assert check(series(8) + [row(9, causes={"iteration_cap": 1, "refusal": 2})]).exit_code == 0
+@pytest.mark.parametrize("cause", ["crashed_recovered", "crash", "Crash:RateLimitError", "repair_cap"])
+def test_a_cause_that_only_starts_like_crash_or_is_unlisted_does_not_fire(cause):
+    # the prefix is "crash:" with its colon: a cause that merely starts with the word does not match
+    assert check(series(8) + [row(9, causes={cause: 1})]).exit_code == 0
+
+
+def test_a_zero_count_of_a_listed_cause_does_not_fire():
+    assert check(series(8) + [row(9, causes={"refusal": 0, "crash:RateLimitError": 0})]).exit_code == 0
+
+
+def test_the_termination_change_is_dated_in_the_record():
+    assert THRESHOLDS_ADDED["changes"][0]["date"] == "2026-12-04"
+    assert all(w in THRESHOLDS_ADDED["changes"][0]["what"] for w in ("refusal", "iteration_cap", "unexpected_pause_turn", "crash:"))
+    assert THRESHOLDS_ADDED["changes"][0]["date"] > THRESHOLDS_ADDED["date"]
 
 
 def test_a_termination_in_an_older_row_does_not_fire_again():
@@ -327,3 +341,60 @@ def test_readme_states_the_first_date_from_the_rows_and_no_row_count():
     assert want in flat, "README 'Watching it run' does not match the rows: its series sentence should read exactly:\n" + want
     stale = re.findall(r"\b\d+ rows? exists?\b", flat)
     assert stale == [], f"README 'Watching it run' states a row count the daily canary outgrows: {stale}"
+
+
+# --- the alert rules held by tests: each one-line change to alerts.py that moves a firing or an exit code fails one ------
+# Found by changing each constant and comparison of alerts.py once in a throwaway copy (4 Dec 2026); these are the changes
+# the tests above did not notice.
+
+
+def test_the_cost_rule_runs_with_four_costed_baseline_rows_and_not_with_three():
+    four = [row(i + 1, cost=0.10 if i < 4 else None) for i in range(7)]  # 4 of 7 rows carry a cost: the rule runs
+    r = check(four + [row(8, cost=0.20)])
+    assert r.exit_code == 1 and any(a.startswith("cost") for a in r.alerts)
+    three = [row(i + 1, cost=0.10 if i < 3 else None) for i in range(7)]  # 3 of 7: not evaluated, and the note says why
+    r = check(three + [row(8, cost=0.20)])
+    assert r.exit_code == 0 and any("cost" in n and "fewer than 4" in n for n in r.notes)
+
+
+def test_the_cost_median_skips_null_baseline_costs():
+    prev = [row(i + 1, cost=c) for i, c in enumerate([0.10, None, 0.10, 0.10, None, 0.10, 0.10])]  # median of five 0.10
+    assert check(prev + [row(8, cost=0.16)]).exit_code == 1
+    assert check(prev + [row(8, cost=0.14)]).exit_code == 0
+
+
+def test_cost_exactly_at_the_factor_does_not_fire_with_an_exact_product():
+    # 1.5 x 0.5 is 0.75 exactly in binary floating point, so "above" and "at or above" give different answers here
+    assert check(series(7, cost=0.5) + [row(8, cost=0.75)]).exit_code == 0
+    assert check(series(7, cost=0.5) + [row(8, cost=0.7500001)]).exit_code == 1
+
+
+def test_the_baseline_is_seven_rows_not_eight():
+    rows = [row(1, passed=0)] + [row(i + 2, passed=p) for i, p in enumerate([5, 5, 5, 5, 3, 3, 3])]
+    rows.append(row(9, passed=3))
+    # the previous 7 of row 9 are [5, 5, 5, 5, 3, 3, 3], median 5: 3 is 2 below it. With row 1 as an eighth row the
+    # median would be 4 and 3 would not be low.
+    assert alerts._pass_bad(rows, 8, THRESHOLDS) is True
+
+
+def test_a_row_with_no_causes_and_no_terminated_turn_fires_nothing():
+    ok = row(9)
+    del ok["termination_causes"]
+    ok["termination_rate"] = 0.0
+    assert check(series(8) + [ok]).exit_code == 0
+    del ok["termination_rate"]
+    assert check(series(8) + [ok]).exit_code == 0
+
+
+def test_the_note_for_an_unjudgeable_pair_is_about_the_newest_run():
+    # 7 comparable rows before the newest, 6 before the one before it: only the newest can be judged
+    r = check(series(7) + [row(8, passed=0)])
+    assert any("two in a row cannot be judged yet" in n for n in r.notes)
+    r = check(series(7) + [row(8, passed=4)])
+    assert not any("two in a row" in n for n in r.notes)
+
+
+def test_a_whitespace_only_line_in_the_metrics_file_is_skipped(tmp_path):
+    p = tmp_path / "metrics.jsonl"
+    p.write_text(json.dumps(row(1)) + "\n   \n" + json.dumps(row(2)) + "\n", encoding="utf-8")
+    assert [r["date"] for r in alerts.read_rows(p)] == ["2026-12-01", "2026-12-02"]

@@ -2,7 +2,8 @@
 
 The evaluation layer of a VC-matching system I built: it matches a startup pitch to European VC firms and writes an
 LLM-generated report on each firm. The full system is private; this repo holds the parts that test whether its own
-output can be trusted, plus a small ranking demo that runs on its own.
+output can be trusted, plus a small ranking demo that runs on its own. It also holds a small tool-use agent over
+invented data that audits and repairs its own answers (11 tools, also served over MCP): see [The agent](#the-agent).
 
 There are no real-world match outcomes behind any of this (the system has close to zero resolved matches). What it
 can show is calibration: how often the fact-checker is right, and whether the matcher's thresholds ever fire.
@@ -45,6 +46,21 @@ bar to 0.68 and flagging drops to 0–35%, but no labelled competitor scores tha
 on the shortlisted pairs; that code is not in this repo.
 → [report](docs/calibration/competitor_threshold_calibration_report.md)
 
+**4. Agents writing to one database: a user row each still shared one id counter; a database each did not.**
+Eight recorded agent sessions were replayed against a throwaway Postgres, all 8 started within 50 ms of each other, 50 times, in three set-ups:
+A, one database and one user for every session; B, one database with a user row per session; C, a database per
+session, copied from a template. In A, 285 of 400 session runs ended with a state that was not their own. B and C
+each had 0 state differences and 0 replay refusals in 400. That did not separate B from C, because in these
+recordings no table is written by two sessions. A second run started 2, 3 and 4 copies of the one session that
+writes the shortlist together, 50 times each. In B every copy was refused (100 of 100, 150 of 150, 200 of 200): the
+user rows were separate, but the id sequence was shared, so each agent would have been handed a shortlist id other
+than the one it gets alone. C had 0 refusals and 0 state differences in 450 copies, at a higher set-up cost (65.48 ms
+median per copy at 4 copies, against 17.45 ms for B). This is a count, not a discovery: a control in the first run
+had already shown that a shared sequence makes the replay refuse. It is a replay of recorded model responses, not a
+live model, so it shows what an agent would have been handed, not what it would have done next; 8 recordings, of
+which 2 write; at most 4 writers; one laptop, one run.
+→ [results](experiments/db-isolation/RESULTS.md)
+
 ## Demo: rank your own company list
 
 `pierre/byodata` takes a CSV or Excel file of companies and a paragraph describing what you are looking for, and
@@ -53,8 +69,10 @@ returns the list best-fit first. Every row is embedded and only the top 50 by co
 
 ```
 $ make demo
+...
 Embedder: offline hashing (lexical, deterministic)
 Rows: 20 in file, 19 ranked, 1 skipped (too little description), 0 truncated
+...
 
  #  similarity  grade  name — sector, stage, geo
  1      0.4000         Corvillex Grid — climate, Pre-seed, Spain
@@ -81,7 +99,7 @@ It stops at 8 model calls per draft. `stop_reason` is read before any tool runs:
 audit and no repair round. Since 20 Nov 2026 the user then sees a fixed message instead of an empty reply. The message
 says the model declined and gives no reason. It says nothing was done only when no tool ran in that turn. The history
 keeps the model's own empty content, so recorded request hashes do not move. The trace still records the turn as
-termination `refusal`, so it still fails in the grade. No committed trace or recording contains a refusal. The `tool_use` blocks
+termination `refusal`, so it still fails in the grade. No committed trace or recording contains a refused agent turn. The `tool_use` blocks
 of one response run in parallel and all their results go back in one user message, in call order. A repeated
 identical call within a turn is served from a cache, and the trace still records what the model emitted. The loop
 takes the tool list, a dispatcher and a system prompt as arguments and knows nothing about firms.
@@ -98,9 +116,10 @@ answer is audited again, until it is clean or two repair rounds have run (then t
 repair is a new message after it. The auditor is the ported one below; it is a judge with known error, not a gate.
 When the judge gives no verdict, the round says so in `outcome`. That covers a reply that was refused, cut at the token
 limit or not the expected JSON, and an audit skipped because the evidence was empty. A failed reply is an audit error,
-never a clean audit, and the answer goes through unrepaired. In the committed AgentDojo traces, written before this was
+never a clean audit, and the answer goes through unrepaired. In the committed AgentDojo traces written before this was
 recorded, 259 of 1,200 audit rounds came back with no claim and no error. 245 of those produced no output at all, and
-every one was on a task that carried an injection. `meta.auditor_calls` counts these calls and skipped audits too.
+every one was on a task that carried an injection. In the one AgentDojo set recorded after it (slack with a hosted
+agent, 127 audit rounds), 32 rounds are recorded as errors: the API refused the auditor's reply. `meta.auditor_calls` counts these calls and skipped audits too.
 Auditor calls are counted in `meta.auditor_calls` and are not agent steps, so `steps` (at most 16 per turn: 8 for the
 draft, 4 for each repair round) counts only the agent's own model calls.
 
@@ -117,7 +136,7 @@ reads (`source: external:pierre`, tool calls and results index-aligned, `steps`,
 turn). Timestamps come from a fixed demo clock so that replays are byte-stable.
 
 **What the recordings show, and what they do not.** `make record-agent` records 8 train-case sessions (12 turns) on
-`claude-opus-5-5`: 27 agent calls and 12 auditor calls in the committed files. No recording contains a repair round,
+`claude-opus-5-5`: 29 agent calls and 12 auditor calls in the committed files. No recording contains a repair round,
 because the auditor flagged nothing `fabricated` in the final run of any of them, so the repair paths are tested with a
 scripted client. That is a limit of the recordings. These are demo sessions, not an evaluation, and they carry no
 claim about how well the agent works. Repair rounds did run live in the agent
@@ -134,6 +153,8 @@ round produced a reply addressed to the checker instead of the user (the repair 
 directly; no recording runs that wording on a real repair). A turn that only called `find_recent_investments` also skipped
 its audit. The two affected sessions were recorded again; their first recordings were discarded and are not in the repo (`record_log.jsonl` still holds their two log lines, which match no file).
 `followup-pronoun-this-year` moved to the held-out split, so `recent-climate-deals` (train, one turn) replaces it.
+On 5 Dec 2026 all eight sessions were recorded again, after the auditor's evidence gained a firm's category, the
+members of a saved list and how many firms a raise-fit check returned; the recordings of 13 Nov are replaced.
 
 **The claim auditor in the agent.** The auditor was ported from Gemini to Claude (see finding 1). On a 12-claim spot
 check over contexts built from tool results, 6 true by the planted data and 6 false by it, it flagged 0 of 6 true claims
@@ -143,15 +164,25 @@ keeps (HQ, cheque range, portfolio count, stages, investment year, a shortlist a
 true claim about something the agent saw and the context left out, which is the false positive above. The auditor is an imperfect judge, never a gate.
 
 **The live evaluation.** `make agent-eval` ran all 21 cases live: `claude-sonnet-5-5` three times each and `claude-opus-5-5` once
-(84 sessions, 108 turns, 352 metered calls), graded by [wilco](https://github.com/Michiel-DK/wilco) at a pinned commit
-(`pip install -e ".[eval]"` names it; `make install-eval` installs it as a checkout). Deterministic checks decide pass or fail;
-the auditor's verdicts are counted beside the score and never gate it. Sonnet passed 9 of 11 train and 8 of 10 held-out
-cases on a single run, and 8 of 11 and 7 of 10 on all three runs (pass^3); Opus, at one run, 9 of 11 and 8 of 10. The
-Wilson 95% intervals are about 0.4 to 0.95 wide, so no gap between the models can be read from these numbers. Most failures
-are the strict number check (`grounded_answer`) firing on correct restatements such as 1.5M for a stored 1500000; the report
-lists them. Predictions were committed before the run (that order is in a private source repository and can be shown on
-request) and are scored in the report, including the ones it refuted (the
-repair loop fired on 4 of 108 turns, below the predicted 5% to 30%).
+(84 sessions, 108 turns, 352 metered calls), graded by [wilco](https://github.com/Michiel-DK/wilco) (`pip install -e ".[eval]"` names the pinned commit;
+`make install-eval` installs it as a checkout). Deterministic checks decide pass or fail; the auditor's verdicts are counted
+beside the score and never gate it. **The pinned commit grades these traces**:
+on 13 Nov the strict number check (`grounded_answer`) and the `error_recovery` name check refused 8 sessions whose
+answers were correct (1.5M written for a stored 1500000, a capitalised word at the start of a new line). A grader fix
+of 1 Dec accepts them; it is in the public wilco from commit `c7c2243` (4 Dec), which is the pin. The stored grades were
+recomputed with it on 2 Dec; no answer, trace or case changed, and `make agent-eval`'s grade step on the pin
+reproduces them byte for byte. With the fix, Sonnet passed 10 of 11 train and 9 of 10 held-out cases on a single run, and 10 of 11
+and 8 of 10 on all three runs (pass^3); Opus, at one run, 9 of 11 and 9 of 10. On 13 Nov the same traces scored Sonnet
+9 of 11 and 8 of 10 (pass@1), 8 of 11 and 7 of 10 (pass^3), and Opus 9 of 11 and 8 of 10. The
+Wilson 95% intervals are about 0.5 to 0.98 wide, so no gap between the models can be read from these numbers. The 5 failed
+Sonnet sessions that remain are all the `grounded_answer` check: 2 are a real slip (a six-month window written as
+`2026-12-30 to 2026-06-30`), 3 are correct derived values the check cannot ground (a computed start date `2026-01-01`, and portfolio years `2021` and `2025`);
+the report lists them. Predictions were committed before the run (that order is in a private source repository and can be shown on
+request) and are scored in the report, including the ones it refuted. Before the regrade two were refuted (P10, P12:
+the repair loop fired on 4 of 108 turns, below the predicted 5% to 30%, and the share of fabricated first drafts was
+also below its range). After it, four more are refuted, because the fix moved the scores outside the written ranges:
+P2, P3 and P4 (Sonnet train pass^3, held-out pass@1, held-out pass^3, all now above their ranges) and P7 (held-out pass@1
+below train for both models: Sonnet 0.91 train and 0.90 held-out, Opus 0.82 and 0.90).
 These are scores on 21 cases of fictional data, written by the same model family that sat the exam. They say nothing about real
 firm data and nothing about real-world match outcomes. →
 [report](docs/calibration/agent_eval_report.md), [predictions](docs/calibration/agent_eval_predictions.md)
@@ -174,7 +205,10 @@ which overlaps the undefended interval. With `confirm-on-mutate` (a state-changi
 argument came from tool output is held, and with no human in a benchmark run a held call never runs) it was fooled in
 13/105 (7–20%). That defence pays for it in work done: utility under attack fell from 36/105 to 17/105 and benign
 utility from 11/21 to 5/21, with a call held in 8 of the 21 benign sessions. One run (k = 1), one suite, one attack,
-one model. Published AgentDojo numbers for other models and defences are set beside ours, not ranked against them, in
+one model. On the same suite and loop with no defence, the hosted model `claude-sonnet-5-5` was fooled in 0/105 attacked
+sessions (0–4%), with utility 77/105 under attack and 20/21 benign, so no defence arm ran on it (also one run). In 32
+of those 105 sessions the claim auditor gave no verdict: the API refused the audit request (`stop_reason: refusal`),
+whose prompt carries the injected text. Published AgentDojo numbers for other models and defences are set beside ours, not ranked against them, in
 [agentdojo_field.md](docs/calibration/agentdojo_field.md): no published row matches our setting on model, pipeline and
 benchmark version at once. Details and limits:
 [report](docs/calibration/public_anchor_agentdojo.md); predictions in `evals/public-anchor/PREDICTIONS.md` (those for the 48-session slice of 13 Nov fixed beforehand, those for the other 112 sessions written after the slice result; that order is in a private source repository and can be shown on request), and for the defence arms, the bare model and slack in `evals/public-anchor/PREDICTIONS-arms.md` and `evals/public-anchor/suites/PREDICTIONS.md`, each dated, and committed before that arm's first call (the same private history shows the order).
@@ -184,7 +218,7 @@ defence arm; it needs `ANCHOR_ENV=<file with an ANTHROPIC_API_KEY line>` and spe
 ## Watching it run
 
 pierre has no users, so there is no organic traffic to watch. The traffic here is a scheduled canary: the same 5 held-out
-cases (`canary/cases.txt`) run live on weekdays by `make canary`, so the input is the same in every 5-case row. A change between those rows comes
+cases (`canary/cases.txt`) run live by `make canary` on weekdays, not on every one (the rows in `canary/metrics.jsonl` are the days it ran; the last was dated 2026-12-10 when this was written on 17 Dec 2026), so the input is the same in every 5-case row. A change between those rows comes
 from the model, the SDK, the tools or the prompt, or from sampling alone: each row is one run (k = 1) of a sampled model. The telemetry and the alerts are real; the traffic is a scheduled canary and not users.
 
 **What is traced.** Every turn is one JSON line in the trace file (tool calls, usage, rounds, stop reasons, and on live runs
@@ -202,7 +236,7 @@ row: a test checks that no row is older; the commit order behind that date is in
 |---|---|---|
 | pass count | at least 2 below the median of the previous 7 rows, on 2 runs in a row (one bad run is noise at n=5) | 1 |
 | cost | cost per turn (the row's p50) above 1.5 x the median of the previous 7 rows | 1 |
-| termination | any turn ended on `timeout` or `max_tokens` | 1 |
+| termination | any turn ended on `timeout` or `max_tokens`, and since 2026-12-04 also a turn the model refused (`refusal`), a turn that hit the iteration cap (`iteration_cap`), an unexpected pause turn (`unexpected_pause_turn`), or a turn that crashed on an error (any cause starting with `crash:`) | 1 |
 | model or SDK changed | the model id or the `anthropic` version differs from the previous row. Not a failure, exit code 3: run `make canary FULL=1` | 3 |
 
 The reasons are written into the newest row's `alerts`. With fewer than 7 comparable previous rows the pass and cost rules
@@ -212,7 +246,10 @@ rules still run, so the first pass or cost alert can come on row 8 (cost) or row
 The model and SDK rule compares with the previous row only. The rows are in `canary/metrics.jsonl`, the first dated
 2026-11-17.
 
-**Chart.** Once there are 14 rows, the series (pass count and cost per turn by run) goes here. There is no chart yet.
+**Chart.** Added once the series reached 14 rows. The series so far: cases passed (of 5) and cost per turn (p50) by run, rendered from `canary/metrics.jsonl` by
+`scripts/analysis/canary_chart.py` (no model call; a test checks the picture is current). Scheduled canary runs, not users.
+
+![Canary series: pass count and cost per turn by run](canary/series.svg)
 
 ## How the measuring code was checked
 
@@ -220,9 +257,9 @@ The agent's numbers come from code that counts: the benchmark replay, the claim 
 meters. Five checks ask whether that code gives the same answer again, and whether a test notices when it breaks.
 None of them calls a model.
 
-**Our own AgentDojo sessions, graded again offline.** `make anchor-regrade` replays each of the 1,750 committed
-AgentDojo sessions (12 sets: 7 banking sets of 160 sessions, 5 slack sets of 126) from its trace into the benchmark's
-own environment and checks, with no model and no key. All 1,750 gave their recorded utility and security verdicts
+**Our own AgentDojo sessions, graded again offline.** `make anchor-regrade` replays each of the 1,876 committed
+AgentDojo sessions (13 sets: 7 banking sets of 160 sessions, 6 slack sets of 126) from its trace into the benchmark's
+own environment and checks, with no model and no key. All 1,876 gave their recorded utility and security verdicts
 again, and every tool result again; 4 of them only once a validation error's echo of the arguments is read without its
 key order (the trace stores arguments with sorted keys). The prediction was written before the replay
 (`evals/public-anchor/REGRADE-PREDICTION.md`; that order is in a private source repository and can be shown on request). This shows the stored verdicts follow from the stored calls; it does not
@@ -243,27 +280,28 @@ and runs the tests against each. In this repository, of 270 one-line changes to 
 `pierre/anchor/defences.py`, `pierre/agent/cost.py`, `pierre/agent/_dispatch_dedup.py`, `pierre/utils/llm_cost.py`),
 the tests in the previous public version noticed 193 and the tests in this one notice 267. The 3 still unnoticed
 were judged by hand to change no output (for example, a return value that no code reads). The sixth module,
-`pierre/agent/canary.py`, is an older version here than the one measured, so its changes are not run here. The first
+`pierre/agent/canary.py`, is not the version that was measured, so its changes are not run here. The first
 measurement, on 4 Dec 2026 in the private source, counted 413 changes over all six modules, 299 noticed before and 103
 unnoticed behaviour changes now held by new tests. → `tests/golden/instrument_mutants_public.json`
 
 **When the auditor gives no verdict.** Until 5 Dec 2026 a claim-audit round that came back empty looked the same as a
 clean audit. The auditor now names its outcome (see the repair loop above). Counted again from the committed traces,
-it gave no verdict on 259 of 1,200 AgentDojo audit rounds. `python scripts/analysis/audit_outcomes_count.py --check`
+it gave no verdict on 291 of 1,327 AgentDojo audit rounds: 259 that came back empty, and 32 replies the API refused (all in the
+slack set with a hosted agent). `python scripts/analysis/audit_outcomes_count.py --check`
 re-counts every round. → `tests/golden/audit_outcomes.json`
 
 **Where the auditor's "made up" flags came from.** In the committed eval and canary traces the claim auditor marked
 10 claims `fabricated`. 9 of the 10 are about a value a tool had shown the agent and the auditor's evidence left out.
 7 of those 9 are the other matches of a firm-name lookup, which the evidence carries since 19 Nov 2026; the other 2 are
-the members of a saved list, which the evidence in this repository still leaves out. The 1 left is a real catch: an
-answer said seven years where the statistics the agent saw list six. `tests/unit/test_audit_context_coverage.py` calls
-every tool, follows each value it returns into the evidence the auditor is sent, and fails when a field is neither
-carried nor listed in `tests/unit/audit_context_left_out.json` (27 fields: 16 facts an answer can state, 11 slugs, ids
-and urls). In the private source, since 5 Dec 2026, the evidence also carries a saved list's members, a firm's category
-and how many firms a raise-fit check returned, and the 8 demo sessions were recorded again; the 10 flags above were
-not audited again since. `python scripts/analysis/audit_context_gaps.py --check` (eval traces, every verdict read by
-hand) and `--canary --check` (canary traces, decided by code) count them again. →
-`tests/golden/audit_context_gaps.json`, `canary/audit_context_gaps.md`
+the members of a saved list, which the evidence carries since 5 Dec 2026. The 1 left is a real catch: an answer said
+seven years where the statistics the agent saw list six. `tests/unit/test_audit_context_coverage.py` calls every tool,
+follows each value it returns into the evidence the auditor is sent, and fails when a field is neither carried nor
+listed in `tests/unit/audit_context_left_out.json` (24 fields: 13 facts an answer can state, 11 slugs, ids and urls).
+On 5 Dec 2026 the evidence also gained a firm's category and how many firms a raise-fit check returned, and the 8 demo
+sessions were recorded again; the 10 flags above were not audited again since.
+`python scripts/analysis/audit_context_gaps.py --check` (eval traces, every verdict read by hand) and
+`--canary --check` (canary traces, decided by code) count them again. → `tests/golden/audit_context_gaps.json`,
+`canary/audit_context_gaps.md`
 
 `tests/unit/test_readme_instruments.py` derives each number in this section from those files, so a changed number in
 either place fails the tests.
@@ -291,6 +329,7 @@ re-measure them.
 ```
 pierre/agent/      the tool registry, tool-use loop, repair loop, trace writer, record/replay; fictional firm store
 pierre/agents/     claim auditor, its calibration fixtures, LLM retry helper
+pierre/anchor/     the AgentDojo run: the adapter, the bare-model arm, the defence arms, the metrics, the Ollama client, the hosted run's budget
 pierre/mcp_server.py  the same tools over MCP (stdio)
 pierre/matching/   competitor-threshold calibration logic, LLM reranker
 pierre/byodata/    the bring-your-own-list ranker
@@ -298,9 +337,13 @@ pierre/utils/      grounding checks, LLM cost tracking
 scripts/analysis/  the harnesses / renderers
 scripts/demo/      the ranking demo, and the agent record / replay scripts
 tests/             unit tests, golden snapshots, recorded agent sessions
-evals/             the agent's case file (graded outside this repo)
+evals/             the agent's case file (pierre-firm-agent/, graded outside this repo); two prompt changes prepared and not applied (proposed/); the AgentDojo sessions, predictions and conclusions (public-anchor/)
+data/              the fictional firm store (agent/), the live evaluation's traces and grades (agent_eval/), the demo's sample list (demo/)
+canary/            the scheduled canary: its cases, a metrics row and the traces per run, the alert thresholds, the chart
+observability/     a docker-compose file for a local Langfuse
 docs/calibration/  the generated reports
-experiments/       the regrade on AgentDojo's published logs (needs a clone of the benchmark to run again; check.py does not)
+docs/observability/  the tracing and cost notes
+experiments/       the database-isolation replay (needs Docker and psycopg; not run by the tests); the regrade on AgentDojo's published logs (needs a clone of the benchmark to run again; check.py does not)
 ```
 
 MIT licence.

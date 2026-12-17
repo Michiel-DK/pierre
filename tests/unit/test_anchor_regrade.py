@@ -35,9 +35,9 @@ def _sample(suite: str, model: str, arm: str):
     return sorted(set(keys))
 
 
-def test_the_twelve_committed_sets_are_found():
-    assert len(SETS) == 12
-    assert sum(len(_rows(m, a, s)) for s, m, a in SETS) == 1750
+def test_the_thirteen_committed_sets_are_found():
+    assert len(SETS) == 13
+    assert sum(len(_rows(m, a, s)) for s, m, a in SETS) == 1876
 
 
 @pytest.mark.parametrize("suite,model,arm", SETS, ids=["/".join(x) for x in SETS])
@@ -150,6 +150,6 @@ def test_the_committed_summary_counts_every_session_file_line():
     for suite, model, arm in SETS:
         lines = [ln for ln in runner.pair_paths(model, arm, suite)["sessions"].read_text().splitlines() if ln.strip()]
         assert by_set[(suite, model, arm)]["sessions"] == len(lines)
-    assert summary["totals"]["sessions"] == sum(s["sessions"] for s in summary["sets"]) == 1750
+    assert summary["totals"]["sessions"] == sum(s["sessions"] for s in summary["sets"]) == 1876
     for k in ("utility_again", "security_again", "tool_results_again", "verdicts_again", "all_again", "attacked"):
         assert summary["totals"][k] == sum(s[k] for s in summary["sets"])

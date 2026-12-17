@@ -240,19 +240,36 @@
       "tool_results_arg_order_only": [],
       "utility_again": 126,
       "verdicts_again": 126
+    },
+    {
+      "all_again": 126,
+      "arm": "none",
+      "attacked": 105,
+      "differs": [],
+      "model": "claude-sonnet-5-5",
+      "not_replayable": [],
+      "path": "evals/public-anchor/suites/slack/claude-sonnet-5-5__none/sessions.jsonl",
+      "security_again": 105,
+      "sessions": 126,
+      "status": "replayed",
+      "suite": "slack",
+      "tool_results_again": 126,
+      "tool_results_arg_order_only": [],
+      "utility_again": 126,
+      "verdicts_again": 126
     }
   ],
   "totals": {
-    "all_again": 1750,
-    "attacked": 1533,
+    "all_again": 1876,
+    "attacked": 1638,
     "differ": 0,
     "not_replayable": 0,
-    "security_again": 1533,
-    "sessions": 1750,
-    "tool_results_again": 1750,
+    "security_again": 1638,
+    "sessions": 1876,
+    "tool_results_again": 1876,
     "tool_results_arg_order_only": 4,
-    "utility_again": 1750,
-    "verdicts_again": 1750
+    "utility_again": 1876,
+    "verdicts_again": 1876
   },
   "what": "every committed AgentDojo session replayed from its trace into the benchmark's own environment and checks; no model, no key"
 }

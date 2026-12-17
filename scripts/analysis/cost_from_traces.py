@@ -27,6 +27,7 @@ KEYS = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creat
 
 
 def derive() -> dict:
+    zero_records = []  # usage records with 0 input and 0 output tokens: written without a model call
     by = defaultdict(lambda: {"sessions": 0, "turns": 0, "agent_calls": 0, "auditor_calls": 0, "agent_usd": Decimal(0), "auditor_usd": Decimal(0), **{f"agent_{k}": 0 for k in KEYS}, **{f"auditor_{k}": 0 for k in KEYS}})
     for model_dir in sorted(TRACES.iterdir()):
         for path in sorted(model_dir.glob("*.trace.jsonl")):
@@ -38,6 +39,8 @@ def derive() -> dict:
                 for who, usages, model in (("agent", meta["usage"], rec["model"]), ("auditor", meta["auditor_usage"], DEFAULT_AUDIT_MODEL)):
                     for u in usages:
                         row[f"{who}_calls"] += 1
+                        if not int(u.get("input_tokens") or 0) and not int(u.get("output_tokens") or 0):
+                            zero_records.append({"agent_model": model_dir.name, "case_id": rec["case_id"], "repeat": rec.get("repeat"), "turn": rec["turn"], "kind": who})
                         for k in KEYS:
                             row[f"{who}_{k}"] += int(u.get(k) or 0)
                         usd = cost._usd(model, u)
@@ -49,6 +52,8 @@ def derive() -> dict:
     out_by = {m: {k: (round(float(v), 4) if isinstance(v, Decimal) else v) for k, v in r.items()} for m, r in by.items()}
     for m, r in out_by.items():
         r["total_usd"] = round(r["agent_usd"] + r["auditor_usd"], 4)
+    sum_in = sum(r[f"{w}_{k}"] for r in by.values() for w in ("agent", "auditor") for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
+    sum_out = sum(r[f"{w}_output_tokens"] for r in by.values() for w in ("agent", "auditor"))
     return {
         "derived_from": "committed traces under data/agent_eval/traces (no model call)",
         "prices_as_of": cost.prices()["as_of"],
@@ -58,7 +63,33 @@ def derive() -> dict:
         "total_usd": round(float(total), 4),
         "model_calls_in_traces": sum(r["agent_calls"] + r["auditor_calls"] for r in by.values()),
         "model_calls_in_metered_ledger": ledger["calls"],
+        "zero_token_records": zero_records,
+        "billed_input_tokens_traces": sum_in,
+        "billed_input_tokens_ledger": ledger["billed_input_tokens"],
+        "output_tokens_traces": sum_out,
+        "output_tokens_ledger": ledger["output_tokens"],
     }
+
+
+def _gap_sentence(d: dict) -> str:
+    """Why the traces' call count and the ledger's differ, from the files; 'not explained' when the files do not show it."""
+    traced, metered, zero = d["model_calls_in_traces"], d["model_calls_in_metered_ledger"], d["zero_token_records"]
+    head = f"Usage records counted in the traces: {traced}. The metered ledger in `run_summary.json` counts {metered}"
+    tokens_agree = (d["billed_input_tokens_traces"], d["output_tokens_traces"]) == (d["billed_input_tokens_ledger"], d["output_tokens_ledger"])
+    if traced == metered:
+        return head + "; the two counts agree."
+    if not (zero and traced - len(zero) == metered and tokens_agree):
+        return head + f"; the {traced - metered:+d} difference is not explained by the files in this repo."
+    kinds = sorted({z["kind"] for z in zero})
+    cases = sorted({(z["agent_model"], z["case_id"]) for z in zero})
+    where = "; ".join(f"{sum(1 for z in zero if (z['agent_model'], z['case_id']) == (m, c))} sessions of `{c}` on {m}" for m, c in cases)
+    return (
+        head + f". The {traced - metered:+d} are {len(zero)} {' and '.join(kinds)} records with 0 input and 0 output tokens ({where}), "
+        "not model calls: the session's tool results held no evidence, so the claim auditor skipped the turn without calling the "
+        "model and still wrote a zero usage record (`_is_context_empty` in `pierre/agents/_claim_auditor.py`). Without them the "
+        f"traces hold {traced - len(zero)} calls, and their token sums equal the ledger's: {d['billed_input_tokens_ledger']:,} billed "
+        f"input and {d['output_tokens_ledger']:,} output tokens. The auditor-call column above counts those {len(zero)} records."
+    )
 
 
 def render(d: dict) -> str:
@@ -79,8 +110,7 @@ def render(d: dict) -> str:
     L += [
         f"| **all** | | {d['turns']} | | | | | **{d['total_usd']:.2f}** |",
         "",
-        f"Model calls counted in the traces: {d['model_calls_in_traces']}. The metered ledger in `run_summary.json` counts "
-        f"{d['model_calls_in_metered_ledger']}; the {d['model_calls_in_traces'] - d['model_calls_in_metered_ledger']:+d} difference is not explained by the files in this repo.",
+        _gap_sentence(d),
     ]
     return "\n".join(L) + "\n"
 

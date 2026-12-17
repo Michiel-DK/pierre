@@ -58,9 +58,10 @@ class AgentSession:
         audit_fn: Optional[AuditFn],
         repair_on: Sequence[str] = REPAIR_ON,
         max_rounds: int = MAX_REPAIR_ROUNDS,
+        audit_timeout_s: Optional[float] = timeouts.MODEL_TIMEOUT_S,  # wall clock per audit call; None = no deadline
     ) -> None:
         self.client, self.cfg, self.dispatcher, self.audit_fn = client, cfg, dispatcher, audit_fn
-        self.repair_on, self.max_rounds = tuple(repair_on), max_rounds
+        self.repair_on, self.max_rounds, self.audit_timeout_s = tuple(repair_on), max_rounds, audit_timeout_s
         self.messages: List[Dict[str, Any]] = []
         self._calls: List[Dict[str, Any]] = []  # every tool call of the session so far: the audit corpus
         self._results: List[Any] = []
@@ -75,7 +76,10 @@ class AgentSession:
         with obs.span("audit", {"gen_ai.operation.name": "chat", "gen_ai.provider.name": obs.PROVIDER}) as sp:
             start = obs.monotonic()
             try:
-                audit = self.audit_fn(answer, list(self._calls), list(self._results))
+                ctx = obs.capture()  # the call runs on a deadline thread, which does not inherit the span context
+                audit = timeouts.call_with_deadline(
+                    obs.run_in, self.audit_timeout_s, ctx, self.audit_fn, answer, list(self._calls), list(self._results)
+                )
             except Exception as exc:  # noqa: BLE001 - only a timeout ends the turn; anything else propagates unchanged
                 if not timeouts.is_timeout(exc):
                     raise

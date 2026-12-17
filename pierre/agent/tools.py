@@ -9,6 +9,7 @@ from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Tuple
 
 from pierre.agent import _formatters as F
 from pierre.agent import obs, timeouts
+from pierre.agent._schema_check import check_args, refusal
 from pierre.agent._dispatch_dedup import CallDeduper, canonicalise_args
 from pierre.agent.backend import AS_OF
 
@@ -233,6 +234,10 @@ class ToolDispatcher:
     A write tool that runs clears the cache first, so nothing read before it is served again after it; its own result is
     then cached, so only the same write repeated straight after it is answered from the cache. Which tools write comes
     from the registry (``ToolSpec.writes``) unless ``write_tools`` is given.
+
+    A call whose arguments do not fit the tool's input schema is refused before anything runs: no function call, no
+    cache entry, no cache reset. The schemas come from the registry unless ``schemas`` is given; a tool with no schema
+    there is not checked.
     """
 
     def __init__(
@@ -242,11 +247,14 @@ class ToolDispatcher:
         max_workers: int = 6,
         tool_timeout_s: Optional[float] = timeouts.TOOL_TIMEOUT_S,
         write_tools: Optional[Iterable[str]] = None,
+        schemas: Optional[Mapping[str, Mapping[str, Any]]] = None,
     ) -> None:
-        if write_tools is None:
-            from pierre.agent.registry import WRITE_TOOLS  # registry imports this module, so not at the top
+        if write_tools is None or schemas is None:
+            from pierre.agent.registry import BY_NAME, WRITE_TOOLS  # registry imports this module, so not at the top
 
-            write_tools = WRITE_TOOLS
+            write_tools = WRITE_TOOLS if write_tools is None else write_tools
+            schemas = {name: spec.input_schema for name, spec in BY_NAME.items()} if schemas is None else schemas
+        self.schemas = dict(schemas)
         self.tool_functions = dict(tool_functions)
         self.write_tools = frozenset(write_tools)
         self.deduper = deduper
@@ -274,6 +282,12 @@ class ToolDispatcher:
         """(error type for the span, result). The result is exactly what the model sees; the span never adds to it."""
         if tool_name not in self.tool_functions:
             return "unknown_tool", {"error": f"Unknown tool: {tool_name}"}
+
+        schema = self.schemas.get(tool_name)
+        problem = None if schema is None else check_args(schema, args)
+        if problem is not None:
+            logger.warning("Tool call refused (%s): %s", tool_name, problem)
+            return "invalid_arguments", {"error": refusal(tool_name, problem)}
 
         if self.deduper is not None:
             seen, cached = self.deduper.observe(tool_name, args)

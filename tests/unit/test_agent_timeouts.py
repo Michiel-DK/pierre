@@ -197,3 +197,134 @@ def test_a_timed_out_audit_call_ends_the_turn_with_timeout():
     assert client.calls == 3  # the audit call was made once and not retried
     assert result.termination == "timeout"
     assert result.auditor_calls == 1 and result.rounds[0]["audit"] is None
+
+
+# --- the claim auditor's call has a wall-clock deadline of its own ---
+ECHO = {"echo": lambda **kw: {"echoed": kw}}
+
+
+def _drafted():
+    """A tool call and then a text draft: the session has a corpus, so the draft is audited."""
+    return FakeClient([message([tool_use("a", "echo", n=1)], "tool_use"), message([text("draft")])])
+
+
+def test_an_audit_call_that_never_returns_ends_the_turn_within_the_deadline(tmp_path):
+    audited = []
+
+    def hangs(answer, calls, results):
+        audited.append(answer)
+        time.sleep(1.0)  # far past the deadline below: the turn must not wait for it
+        return {"verified": 0, "fabricated": 0, "unverifiable": 0, "claims": []}
+
+    session = AgentSession(_drafted(), LoopConfig(system="s", tools=TOOLS), ToolDispatcher(ECHO), hangs, audit_timeout_s=0.05)
+    start = time.monotonic()
+    result = session.ask("q")
+    assert time.monotonic() - start < 0.5  # it did not wait for the 1 s audit call
+    assert audited == ["draft"] and result.auditor_calls == 1
+    assert result.termination == "timeout" and result.rounds[0]["audit"] is None and len(result.rounds) == 1
+    assert len(result.auditor_latency_ms) == 1 and result.auditor_latency_ms[0] < 500
+    rec = TraceWriter(tmp_path / "t.jsonl", "s", "c").write_turn(0, "q", result)
+    assert rec["termination"] == {"cause": "timeout"}
+
+
+def test_the_audit_deadline_defaults_to_the_model_timeout_and_none_means_no_deadline():
+    session = AgentSession(_drafted(), LoopConfig(system="s", tools=TOOLS), ToolDispatcher(ECHO), None)
+    assert session.audit_timeout_s == timeouts.MODEL_TIMEOUT_S
+
+    def slowish(answer, calls, results):
+        time.sleep(0.1)
+        return {"verified": 0, "fabricated": 0, "unverifiable": 0, "claims": []}
+
+    session = AgentSession(_drafted(), LoopConfig(system="s", tools=TOOLS), ToolDispatcher(ECHO), slowish, audit_timeout_s=None)
+    result = session.ask("q")
+    assert result.termination is None and result.rounds[0]["audit"] == {"verified": 0, "fabricated": 0, "unverifiable": 0, "claims": []}
+
+
+def test_a_budget_stop_or_a_replay_mismatch_inside_the_audit_still_reaches_the_caller():
+    import pytest
+
+    from pierre.agent.budget import BudgetExceeded
+    from pierre.agent.replay import ReplayMismatch
+
+    for exc in (BudgetExceeded("budget: cap reached"), ReplayMismatch("request 3 differs")):
+        def raises(answer, calls, results, exc=exc):
+            raise exc
+
+        session = AgentSession(_drafted(), LoopConfig(system="s", tools=TOOLS), ToolDispatcher(ECHO), raises, audit_timeout_s=5)
+        with pytest.raises(type(exc)) as info:
+            session.ask("q")
+        assert info.value is exc and getattr(info.value, "abort_run", False) is True
+
+
+def test_a_turn_cut_off_at_max_tokens_is_never_audited_and_gets_no_repair_round():
+    audited = []
+
+    def audit(answer, calls, results):
+        audited.append(answer)
+        return {"verified": 0, "fabricated": 1, "unverifiable": 0,
+                "claims": [{"claim_text": "x", "claim_type": "other", "verdict": "fabricated", "evidence": "none"}]}
+
+    client = FakeClient([message([tool_use("a", "echo", n=1)], "tool_use"), message([text("half an answer")], "max_tokens")])
+    session = AgentSession(client, LoopConfig(system="s", tools=TOOLS), ToolDispatcher(ECHO), audit)
+    result = session.ask("q")
+    assert result.termination == "max_tokens"
+    assert audited == [] and result.auditor_calls == 0
+    assert len(result.rounds) == 1 and result.rounds[0]["audit"] is None
+    assert len(client.requests) == 2  # no repair round was sent
+
+
+def test_the_session_never_audits_a_draft_that_carries_a_termination(monkeypatch):
+    """The guard in ``_ask`` itself. ``run_loop`` returns no text on a termination today, which skips the audit a second
+    way; this test hands the session a terminated draft WITH text, so it holds the guard alone."""
+    from pierre.agent import repair
+    from pierre.agent.loop import LoopResult
+
+    audited = []
+
+    def audit(answer, calls, results):
+        audited.append(answer)
+        return {"verified": 0, "fabricated": 1, "unverifiable": 0,
+                "claims": [{"claim_text": "x", "claim_type": "other", "verdict": "fabricated", "evidence": "none"}]}
+
+    runs = []
+
+    def cut_off(client, cfg, messages, dispatcher, max_iterations=None):
+        runs.append(1)
+        return LoopResult(text="half an answer", termination="max_tokens", steps=2, stop_reasons=["tool_use", "max_tokens"],
+                          tool_calls=[{"tool": "echo", "args": {"n": 1}}], tool_results=[{"echoed": {"n": 1}}])
+
+    monkeypatch.setattr(repair, "run_loop", cut_off)
+    session = AgentSession(FakeClient([]), LoopConfig(system="s", tools=TOOLS), ToolDispatcher(ECHO), audit)
+    result = session.ask("q")
+    assert result.termination == "max_tokens"
+    assert audited == [] and result.auditor_calls == 0  # a terminated draft is never audited
+    assert len(runs) == 1 and len(result.rounds) == 1 and result.rounds[0]["audit"] is None  # and gets no repair round
+
+
+# --- the retry policy of the metered client ---
+def test_a_retryable_error_is_tried_three_times_with_waits_of_2_then_4_seconds(tmp_path):
+    import json
+
+    import pytest
+
+    class AlwaysDown:
+        def __init__(self):
+            self.messages, self.calls = self, 0
+
+        def create(self, **kwargs):
+            self.calls += 1
+            raise anthropic.APIConnectionError(request=httpx2.Request("POST", "https://example.invalid"))
+
+    inner, waits, ledger = AlwaysDown(), [], tmp_path / "l.json"
+    bc = BudgetedClient(inner, ledger, 10, 10_000_000, sleep=waits.append, retryable=(anthropic.APIConnectionError,))
+    with pytest.raises(anthropic.APIConnectionError):
+        bc.create(model="m", max_tokens=1, messages=[])
+    assert inner.calls == 3  # the default: one call and two retries
+    assert waits == [2.0, 4.0]  # no wait after the last attempt
+    assert json.loads(ledger.read_text())["calls"] == 3  # every attempt is counted before it is sent
+
+    inner, waits = AlwaysDown(), []  # one more retry tells a linear wait (6 s) from a doubling one (8 s)
+    bc = BudgetedClient(inner, tmp_path / "l3.json", 10, 10_000_000, retries=3, sleep=waits.append, retryable=(anthropic.APIConnectionError,))
+    with pytest.raises(anthropic.APIConnectionError):
+        bc.create(model="m", max_tokens=1, messages=[])
+    assert inner.calls == 4 and waits == [2.0, 4.0, 6.0]

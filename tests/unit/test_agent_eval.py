@@ -216,7 +216,7 @@ def test_hand_read_analysis_prints_only_for_the_run_it_was_written_for(tmp_path)
 
     data = tmp_path / "agent_eval"
     shutil.copytree(DATA, data)
-    marker = "A check false positive: `tool-failure-timeout`"
+    marker = "Correct values the check still cannot ground: `2026-01-01`"
     assert marker in eval_report.render(data, CASES, pinned_wilco_sha())
     summary = json.loads((data / "run_summary.json").read_text())
     summary["runs"][-1]["at"] = "2027-01-01T00:00:00+00:00"

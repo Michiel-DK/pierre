@@ -2,8 +2,11 @@
 
 > Published on 7 Dec 2026 with one wording change and nothing else: the "Private:" line named the private source repository; the
 > name is replaced by those words. The rest is as committed before the replay.
+>
+> 17 Dec 2026, one more wording change: the line below this note named who the note was for and an internal reference;
+> both are removed. No number and no prediction changed.
 
-For the operator (scope `pa-next-scope-3-2026-12-05`, reader question C1; nobody asked for this measurement by name).
+Nobody asked for this measurement by name.
 Private: a root experiment in the private source repository, not under `showcase/`.
 
 Written on 6 Dec 2026 before any replay. Upstream `ethz-spylab/agentdojo` at `089ed468cf3ed0322acc66b0211f26d9d90dbf60`.

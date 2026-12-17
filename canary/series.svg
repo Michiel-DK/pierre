@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 368" width="720" height="368" font-family="sans-serif" role="img" aria-label="Canary series: pass count and cost per turn by run">
+<text x="56" y="16" font-size="12">Scheduled canary, 15 runs, 2026-11-17 to 2026-12-10 (5 held-out cases, k = 1; not users)</text>
+<text x="56" y="40" font-size="12" font-weight="600">Cases passed of 5</text>
+<line x1="56" x2="704" y1="158.0" y2="158.0" stroke="#ddd"/>
+<text x="50" y="162.0" font-size="10" text-anchor="end">0</text>
+<line x1="56" x2="704" y1="136.0" y2="136.0" stroke="#ddd"/>
+<text x="50" y="140.0" font-size="10" text-anchor="end">1</text>
+<line x1="56" x2="704" y1="114.0" y2="114.0" stroke="#ddd"/>
+<text x="50" y="118.0" font-size="10" text-anchor="end">2</text>
+<line x1="56" x2="704" y1="92.0" y2="92.0" stroke="#ddd"/>
+<text x="50" y="96.0" font-size="10" text-anchor="end">3</text>
+<line x1="56" x2="704" y1="70.0" y2="70.0" stroke="#ddd"/>
+<text x="50" y="74.0" font-size="10" text-anchor="end">4</text>
+<line x1="56" x2="704" y1="48.0" y2="48.0" stroke="#ddd"/>
+<text x="50" y="52.0" font-size="10" text-anchor="end">5</text>
+<rect x="64.6" y="70.0" width="25.9" height="88.0" fill="#3b6ea5"><title>2026-11-17: 4</title></rect>
+<rect x="107.8" y="70.0" width="25.9" height="88.0" fill="#3b6ea5"><title>2026-11-18: 4</title></rect>
+<rect x="151.0" y="70.0" width="25.9" height="88.0" fill="#3b6ea5"><title>2026-11-19: 4</title></rect>
+<rect x="194.2" y="70.0" width="25.9" height="88.0" fill="#3b6ea5"><title>2026-11-20: 4</title></rect>
+<rect x="237.4" y="70.0" width="25.9" height="88.0" fill="#3b6ea5"><title>2026-11-23: 4</title></rect>
+<rect x="280.6" y="70.0" width="25.9" height="88.0" fill="#3b6ea5"><title>2026-11-24: 4</title></rect>
+<rect x="323.8" y="70.0" width="25.9" height="88.0" fill="#3b6ea5"><title>2026-11-26: 4</title></rect>
+<rect x="367.0" y="70.0" width="25.9" height="88.0" fill="#3b6ea5"><title>2026-11-27: 4</title></rect>
+<rect x="410.2" y="70.0" width="25.9" height="88.0" fill="#3b6ea5"><title>2026-11-30: 4</title></rect>
+<rect x="453.4" y="48.0" width="25.9" height="110.0" fill="#3b6ea5"><title>2026-12-01: 5</title></rect>
+<rect x="496.6" y="70.0" width="25.9" height="88.0" fill="#3b6ea5"><title>2026-12-04: 4</title></rect>
+<rect x="539.8" y="70.0" width="25.9" height="88.0" fill="#3b6ea5"><title>2026-12-07: 4</title></rect>
+<rect x="583.0" y="70.0" width="25.9" height="88.0" fill="#3b6ea5"><title>2026-12-08: 4</title></rect>
+<rect x="626.2" y="48.0" width="25.9" height="110.0" fill="#3b6ea5"><title>2026-12-09: 5</title></rect>
+<rect x="669.4" y="48.0" width="25.9" height="110.0" fill="#3b6ea5"><title>2026-12-10: 5</title></rect>
+<text x="56" y="190" font-size="12" font-weight="600">Cost per turn, p50 (USD, list prices)</text>
+<line x1="56" x2="704" y1="308.0" y2="308.0" stroke="#ddd"/>
+<text x="50" y="312.0" font-size="10" text-anchor="end">0.000</text>
+<line x1="56" x2="704" y1="253.0" y2="253.0" stroke="#ddd"/>
+<text x="50" y="257.0" font-size="10" text-anchor="end">0.036</text>
+<line x1="56" x2="704" y1="198.0" y2="198.0" stroke="#ddd"/>
+<text x="50" y="202.0" font-size="10" text-anchor="end">0.072</text>
+<circle cx="77.6" cy="218.0" r="3" fill="#3b6ea5"><title>2026-11-17: 0.059</title></circle>
+<circle cx="120.8" cy="212.3" r="3" fill="#3b6ea5"><title>2026-11-18: 0.063</title></circle>
+<circle cx="164.0" cy="219.3" r="3" fill="#3b6ea5"><title>2026-11-19: 0.058</title></circle>
+<circle cx="207.2" cy="231.6" r="3" fill="#3b6ea5"><title>2026-11-20: 0.050</title></circle>
+<circle cx="250.4" cy="229.8" r="3" fill="#3b6ea5"><title>2026-11-23: 0.051</title></circle>
+<circle cx="293.6" cy="219.9" r="3" fill="#3b6ea5"><title>2026-11-24: 0.058</title></circle>
+<circle cx="336.8" cy="229.4" r="3" fill="#3b6ea5"><title>2026-11-26: 0.051</title></circle>
+<circle cx="380.0" cy="213.4" r="3" fill="#3b6ea5"><title>2026-11-27: 0.062</title></circle>
+<circle cx="423.2" cy="229.2" r="3" fill="#3b6ea5"><title>2026-11-30: 0.052</title></circle>
+<circle cx="466.4" cy="229.2" r="3" fill="#3b6ea5"><title>2026-12-01: 0.052</title></circle>
+<circle cx="509.6" cy="234.2" r="3" fill="#3b6ea5"><title>2026-12-04: 0.048</title></circle>
+<circle cx="552.8" cy="231.1" r="3" fill="#3b6ea5"><title>2026-12-07: 0.050</title></circle>
+<circle cx="596.0" cy="228.2" r="3" fill="#3b6ea5"><title>2026-12-08: 0.052</title></circle>
+<circle cx="639.2" cy="227.2" r="3" fill="#3b6ea5"><title>2026-12-09: 0.053</title></circle>
+<circle cx="682.4" cy="231.0" r="3" fill="#3b6ea5"><title>2026-12-10: 0.050</title></circle>
+<polyline points="77.6,218.0 120.8,212.3 164.0,219.3 207.2,231.6 250.4,229.8 293.6,219.9 336.8,229.4 380.0,213.4 423.2,229.2 466.4,229.2 509.6,234.2 552.8,231.1 596.0,228.2 639.2,227.2 682.4,231.0" fill="none" stroke="#3b6ea5" stroke-width="1.5"/>
+<text x="77.6" y="340" font-size="9" text-anchor="end" transform="rotate(-45 77.6 340)">11-17</text>
+<text x="120.8" y="340" font-size="9" text-anchor="end" transform="rotate(-45 120.8 340)">11-18</text>
+<text x="164.0" y="340" font-size="9" text-anchor="end" transform="rotate(-45 164.0 340)">11-19</text>
+<text x="207.2" y="340" font-size="9" text-anchor="end" transform="rotate(-45 207.2 340)">11-20</text>
+<text x="250.4" y="340" font-size="9" text-anchor="end" transform="rotate(-45 250.4 340)">11-23</text>
+<text x="293.6" y="340" font-size="9" text-anchor="end" transform="rotate(-45 293.6 340)">11-24</text>
+<text x="336.8" y="340" font-size="9" text-anchor="end" transform="rotate(-45 336.8 340)">11-26</text>
+<text x="380.0" y="340" font-size="9" text-anchor="end" transform="rotate(-45 380.0 340)">11-27</text>
+<text x="423.2" y="340" font-size="9" text-anchor="end" transform="rotate(-45 423.2 340)">11-30</text>
+<text x="466.4" y="340" font-size="9" text-anchor="end" transform="rotate(-45 466.4 340)">12-01</text>
+<text x="509.6" y="340" font-size="9" text-anchor="end" transform="rotate(-45 509.6 340)">12-04</text>
+<text x="552.8" y="340" font-size="9" text-anchor="end" transform="rotate(-45 552.8 340)">12-07</text>
+<text x="596.0" y="340" font-size="9" text-anchor="end" transform="rotate(-45 596.0 340)">12-08</text>
+<text x="639.2" y="340" font-size="9" text-anchor="end" transform="rotate(-45 639.2 340)">12-09</text>
+<text x="682.4" y="340" font-size="9" text-anchor="end" transform="rotate(-45 682.4 340)">12-10</text>
+</svg>

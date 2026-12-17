@@ -8,7 +8,9 @@ row; the commit order within that day is in a private source repository):
   ``consecutive_runs`` runs in a row (each run against its own previous 7). One bad run at n=5 is noise.
 * ``cost``: the cost per turn (the row's p50) is more than ``factor`` x the median of the previous 7 comparable rows.
   Rows, not calendar days: the canary runs on weekdays only.
-* ``termination``: the newest row has a turn that ended on a listed cause (``timeout``, ``max_tokens``).
+* ``termination``: the newest row has a turn that ended on a listed cause (``timeout``, ``max_tokens``; since 2026-12-04
+  also ``refusal``, ``iteration_cap``, ``unexpected_pause_turn``) or on a cause that starts with a listed prefix
+  (``crash:``, a turn that ended on an error, e.g. ``crash:RateLimitError``).
 * ``changed``: the model id or the SDK version differs from the previous row. Not a failure: exit code 3 = run
   ``make canary FULL=1``.
 
@@ -110,7 +112,8 @@ def _rule_termination(rows, th, res: Result) -> None:
             res.alerts.append("termination: the row counts terminated turns but records no cause (cause unknown)")
             res.failed = True
         return
-    hit = {c: n for c, n in causes.items() if c in th["terminations"]["causes"] and n}
+    listed, prefixes = th["terminations"]["causes"], th["terminations"].get("prefixes", [])
+    hit = {c: n for c, n in causes.items() if n and (c in listed or any(c.startswith(p) for p in prefixes))}
     if hit:
         res.alerts.append("termination: " + ", ".join(f"{c} x{n}" for c, n in sorted(hit.items())))
         res.failed = True

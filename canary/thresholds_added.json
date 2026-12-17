@@ -1,5 +1,9 @@
 {
   "date": "2026-11-17",
   "file": "canary/thresholds.json",
-  "note": "the date (UTC) on which the thresholds were added. Every row of metrics.jsonl must be dated on or after it, and a test checks that. The first row has the same date. The commit that added the thresholds, its date and that it came before the first row are in a private source repository and can be shown on request."
+  "note": "the date (UTC) on which the thresholds were added. Every row of metrics.jsonl must be dated on or after it, and a test checks that. The first row has the same date. The commit that added the thresholds, its date and that it came before the first row are in a private source repository and can be shown on request.",
+  "changes": [
+    {"date": "2026-12-04", "what": "terminations: added the causes refusal, iteration_cap and unexpected_pause_turn, and the prefix crash: (a turn that ended on an error, e.g. crash:RateLimitError). Rows dated before it were judged without them and are not re-judged."},
+    {"date": "2026-12-05", "what": "model (the change rule's field, no threshold value changed): the row's model is joined only from turns with an answered agent call, so a timed-out turn (recorded as unknown) or a crashed turn (recorded with the id it asked for) adds no id; when no turn has one, the row has the id asked for. Before, a timeout made the next healthy run exit 3. No row dated before it has a timeout or a crash; none is rewritten."}
+  ]
 }
