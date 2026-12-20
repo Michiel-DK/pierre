@@ -14,7 +14,7 @@ What this harness measured
 Whether a correctly calibrated threshold exists for the pitch-to-company
 distribution, with two tests:
 
-1. **Hand-labeled separation.** For two generic sector pitches, real public
+1. **Claude-labeled separation.** (The pairs were written and labeled by Claude, not by hand.) For two generic sector pitches, real public
    portfolio companies known to be direct competitors (positives) against
    companies from unrelated verticals (negatives; "easy" = obviously different
    business, "hard" = same broad category, different vertical). Company vectors
@@ -221,7 +221,7 @@ def check(
     """Print both tests and return True iff a threshold exists that clears
     BOTH gates simultaneously:
 
-    1. **Reachable** — retains ≥ ``min_recall`` of the hand-labeled known
+    1. **Reachable** — retains ≥ ``min_recall`` of the Claude-labeled known
        competitors (``overall_separation_vs_all_negatives`` positives).
     2. **Selective** — the candidate-pool flood check
        (``candidate_pool_flood_check``) never flags more than
@@ -229,7 +229,7 @@ def check(
        firms at that same threshold.
 
     This is the real decision gate (see the module docstring: two tests, not
-    one): the hand-labeled separation alone is NOT
+    one): the Claude-labeled separation alone is NOT
     sufficient — it can look clean while still flooding the post-retrieval
     pool the threshold actually operates on in production. Defaults
     (``min_recall=0.5``, ``max_flood_pct=0.25``) are permissive sanity bars,
@@ -238,10 +238,10 @@ def check(
     snap = snapshot or _load_snapshot()
     sep = snap["overall_separation_vs_all_negatives"]
     zfp = sep["zero_fp"]
-    print(f"clean_separation(balanced, hand-labeled)={sep['clean_separation']} gap={sep['gap']}")
-    print(f"hand-labeled positives: n={sep['positive_stats']['n']} min={sep['positive_stats']['min']} "
+    print(f"clean_separation(balanced, Claude-labeled)={sep['clean_separation']} gap={sep['gap']}")
+    print(f"Claude-labeled positives: n={sep['positive_stats']['n']} min={sep['positive_stats']['min']} "
           f"max={sep['positive_stats']['max']}")
-    print(f"zero-FP floor (hand-labeled): threshold>={zfp['threshold']} retains "
+    print(f"zero-FP floor (Claude-labeled): threshold>={zfp['threshold']} retains "
           f"{zfp['positives_retained']}/{zfp['n_positives']} positives (recall={zfp['recall']})")
     for case in snap["cases"]:
         czfp = case["zero_fp_floor_this_case"]
@@ -260,7 +260,7 @@ def check(
             )
             reachable = recall_at_t >= min_recall
             selective = max_flood_at_t <= max_flood_pct
-            print(f"  threshold={t}: hand-labeled recall={recall_at_t:.2%} "
+            print(f"  threshold={t}: Claude-labeled recall={recall_at_t:.2%} "
                   f"(reachable={reachable}), max candidate-pool flood={max_flood_at_t:.0%} "
                   f"(selective={selective})")
             if reachable and selective:

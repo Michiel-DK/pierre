@@ -338,7 +338,7 @@ def test_check_on_the_committed_snapshot_reads_each_swept_threshold(competitor, 
         recall = sum(v >= t for v in pos) / len(pos)
         flood = max(p["by_threshold"][str(t)]["conflict_flagged_pct"] or 0.0
                     for p in snap["candidate_pool_flood_check"]["per_pitch"])
-        assert (f"threshold={t}: hand-labeled recall={recall:.2%} (reachable={recall >= 0.5}), "
+        assert (f"threshold={t}: Claude-labeled recall={recall:.2%} (reachable={recall >= 0.5}), "
                 f"max candidate-pool flood={flood:.0%} (selective={flood <= 0.25})") in out
 
 
